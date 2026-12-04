@@ -67,8 +67,12 @@
   },
   "overrides": {
     "deepmerge": "file:./vendor/deepmerge",
-    "glob": "14.0.2",
-    "minimatch": "11.0.1"
+    "glob": "14.0.6",
+    "minimatch": "11.0.8",
+    "tar": "8.0.5"
   },
-  "packageManager": "bun@1.4.4"
+  "packageManager": "bun@1.4.4",
+  "patchedDependencies": {
+    "@mapbox/node-pre-gyp@2.0.3": "patches/@mapbox%2Fnode-pre-gyp@2.0.3.patch"
+  }
 }
