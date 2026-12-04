@@ -31,7 +31,7 @@ The generated route tree is maintained by the TanStack Vite plugin. Do not edit 
 
 The favicon, home-screen icons, and 1200 x 630 social preview use a still of the hero's light-mode wallpaper without text. Asset sources are recorded in `.impeccable/asset-provenance.json`.
 
-Canonical and social URLs use `https://arielsulton.web.id` in `src/routes/__root.tsx`. Update that value if the public domain changes. The contact form is configured in `src/components/sections/contact.tsx`. The CV remains at `public/cv/CV_Mochammad Ariel Sulton.pdf` until its replacement is supplied.
+Canonical and social URLs use `https://arielsulton.web.id` in `src/routes/__root.tsx`. Update that value if the public domain changes. The contact form is configured in `src/components/sections/contact.tsx`. The "Download CV" button serves the English CV at `public/cv/CV_Mochammad Ariel Sulton.pdf`; replace that file to update it.
 
 Respect `prefers-reduced-motion` and preserve the static CSS wallpaper fallback. Website copy uses ordinary hyphens and contains no em dashes.
 
@@ -58,7 +58,7 @@ Node and Bun versions are read from `netlify.toml`; the workflow also checks tha
 
 ## Planned updates
 
-- **v2.2:** Replace the CV with the updated version and add project case studies.
+- **v2.2:** Add project case studies.
 
 
 ## Search indexing
