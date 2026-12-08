@@ -4,7 +4,7 @@ export const experiences: Experience[] = [
 	{
 		id: "exp-sevima",
 		company: "PT Sentra Vidya Utama (SEVIMA)",
-		role: "AI Software Engineer Intern",
+		role: "Software Engineer Intern",
 		location: "Surabaya, Indonesia",
 		startDate: "August 2026",
 		endDate: "January 2027",
