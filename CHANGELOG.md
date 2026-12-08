@@ -21,6 +21,7 @@
 ### Security
 
 - Cleared all 27 dependency audit findings: patched `cross-spawn`, `glob`, `minimatch`, and `ws`, and overrode `tar` to 8.0.5 with a Bun patch for `node-pre-gyp`.
+- Patched a later low-severity `minimatch` advisory (11.0.10).
 
 ### Validation
 

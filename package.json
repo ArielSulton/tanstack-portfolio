@@ -68,7 +68,7 @@
   "overrides": {
     "deepmerge": "file:./vendor/deepmerge",
     "glob": "14.0.6",
-    "minimatch": "11.0.8",
+    "minimatch": "11.0.10",
     "tar": "8.0.5"
   },
   "packageManager": "bun@1.4.4",
