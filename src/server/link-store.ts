@@ -1,8 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
 import type { LinkRow } from "../lib/links";
 import type { SupabaseEnv } from "./env";
 import type { LinkStore } from "./ports";
-import { check, realtime, timed } from "./supabase-shared";
+import { check, serviceClient } from "./supabase-shared";
 
 /** No TanStack imports: the keep-alive Netlify function bundles this file. */
 
@@ -11,12 +10,7 @@ export function createLinkStore(
 	env: SupabaseEnv,
 	options: { fetch?: typeof fetch } = {},
 ): LinkStore {
-	const client = createClient(env.url, env.secretKey, {
-		realtime,
-		auth: { persistSession: false, autoRefreshToken: false },
-		db: { retry: false },
-		global: { fetch: timed(options.fetch) },
-	});
+	const client = serviceClient(env, options.fetch);
 	const table = () => client.from("link_rows");
 	return {
 		async list() {

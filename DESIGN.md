@@ -373,4 +373,8 @@ The Simak landing page at `/apps/simak` shares the portfolio's centered hero, di
 
 ### Admin
 
-`/admin` edits those rows and is a plain form tool: one card per row on the theme background, native inputs, Indonesian copy, no wallpaper and no motion. It is not indexed.
+`/admin` edits those rows, products and orders, and is a plain form tool: one card per row on the theme background, native inputs, Indonesian copy, no wallpaper and no motion. It is not indexed.
+
+### Store
+
+`/ebook` and `/order/<token>` are the buyer's pages, in Indonesian, as plain as the admin: a single column of the same cards and fields with a solid pill button. The order page is not indexed and sends no referrer, because its address opens the download.

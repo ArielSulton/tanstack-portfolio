@@ -17,6 +17,8 @@ export interface LinkStore {
 export interface FileStore {
 	/** A signed URL the browser can PUT the file to. */
 	uploadUrl(key: string, contentType: string): Promise<string>;
+	/** A short signed URL that downloads the file under this name. */
+	downloadUrl(key: string, fileName: string): Promise<string>;
 	head(key: string): Promise<{ size: number; type: string } | null>;
 	read(key: string): Promise<Response>;
 	remove(key: string): Promise<void>;

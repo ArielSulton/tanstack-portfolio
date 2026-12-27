@@ -10,8 +10,23 @@ export type R2Env = {
 	secretAccessKey: string;
 	bucket: string;
 };
+export type ShopEnv = { siteUrl: string; orderSecret: string };
+export type MayarEnv = { baseUrl: string; apiKey: string };
+export type EmailEnv = { apiKey: string; from: string };
 /** A group is `null`, and its feature off, unless every variable in it is set. */
-export type AppEnv = { supabase: SupabaseEnv | null; r2: R2Env | null };
+export type AppEnv = {
+	supabase: SupabaseEnv | null;
+	r2: R2Env | null;
+	shop: ShopEnv | null;
+	mayar: MayarEnv | null;
+	email: EmailEnv | null;
+};
+
+/** Chosen by name, never by guessing from the key. */
+const MAYAR_URLS = new Map([
+	["sandbox", "https://api.mayar.io/hl/v2"],
+	["production", "https://api.mayar.id/hl/v2"],
+]);
 
 function group<K extends string>(
 	source: Record<string, string | undefined>,
@@ -26,7 +41,22 @@ function group<K extends string>(
 }
 
 export function readEnv(source: Record<string, string | undefined>): AppEnv {
+	const shop = group(source, {
+		siteUrl: "SITE_URL",
+		orderSecret: "ORDER_SECRET",
+	});
+	const mayar = group(source, {
+		mode: "MAYAR_ENV",
+		apiKey: "MAYAR_API_KEY",
+	});
+	const baseUrl = mayar && MAYAR_URLS.get(mayar.mode);
 	return {
+		shop:
+			shop && shop.orderSecret.length >= 32
+				? { ...shop, siteUrl: shop.siteUrl.replace(/\/+$/, "") }
+				: null,
+		mayar: mayar && baseUrl ? { baseUrl, apiKey: mayar.apiKey } : null,
+		email: group(source, { apiKey: "RESEND_API_KEY", from: "EMAIL_FROM" }),
 		supabase: group(source, {
 			url: "SUPABASE_URL",
 			publishableKey: "SUPABASE_PUBLISHABLE_KEY",

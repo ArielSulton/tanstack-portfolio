@@ -8,6 +8,7 @@ import {
 } from "../../lib/links";
 import type { LinkInput } from "../../server/admin-links";
 import { Button } from "../ui/button";
+import { ActionStatus, DeleteButton, useAction } from "./use-action";
 
 export type LinksActions = {
 	save(input: LinkInput): Promise<void>;
@@ -32,30 +33,12 @@ function RowForm({
 	actions: LinksActions;
 }) {
 	const [values, setValues] = useState<Omit<LinkRow, "id">>(row ?? empty);
-	const [error, setError] = useState("");
-	const [saved, setSaved] = useState(false);
-	const [busy, setBusy] = useState(false);
-	const [confirming, setConfirming] = useState(false);
+	const { error, done, busy, run, setDone } = useAction();
 	const preview = thumbnailSrc(values.thumbnail);
 	const set = (patch: Partial<LinkRow>) => {
-		setSaved(false);
+		setDone(false);
 		setValues((current) => ({ ...current, ...patch }));
 	};
-
-	async function run(work: () => Promise<void>) {
-		setError("");
-		setSaved(false);
-		setBusy(true);
-		try {
-			await work();
-		} catch (failure) {
-			setError(
-				failure instanceof Error ? failure.message : "Gagal. Coba lagi.",
-			);
-		} finally {
-			setBusy(false);
-		}
-	}
 
 	function submit(event: FormEvent) {
 		event.preventDefault();
@@ -67,7 +50,7 @@ function RowForm({
 				thumbnail: values.thumbnail,
 				visible: values.visible,
 			});
-			if (row) setSaved(true);
+			if (row) setDone(true);
 			else setValues(empty);
 		});
 	}
@@ -152,12 +135,7 @@ function RowForm({
 				/>
 				Tampilkan
 			</label>
-			{error && (
-				<p className="admin-error" role="alert">
-					{error}
-				</p>
-			)}
-			{saved && <output>Tersimpan.</output>}
+			<ActionStatus error={error} done={done && "Tersimpan."} />
 			<div className="admin-buttons">
 				<Button type="submit" disabled={busy}>
 					{row ? "Simpan" : "Tambah"}
@@ -180,18 +158,10 @@ function RowForm({
 						>
 							Turun
 						</Button>
-						<Button
-							type="button"
-							variant={confirming ? "destructive" : "ghost"}
-							disabled={busy}
-							onBlur={() => setConfirming(false)}
-							onClick={() => {
-								if (!confirming) return setConfirming(true);
-								run(() => actions.remove(row.id));
-							}}
-						>
-							{confirming ? "Yakin hapus?" : "Hapus"}
-						</Button>
+						<DeleteButton
+							busy={busy}
+							onConfirm={() => run(() => actions.remove(row.id))}
+						/>
 					</>
 				)}
 			</div>

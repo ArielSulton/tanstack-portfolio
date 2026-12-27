@@ -3,11 +3,11 @@ import {
 	type LinksActions,
 	LinksAdmin,
 } from "../../components/admin/links-admin";
+import { uploadImage } from "../../components/admin/upload";
 import {
 	deleteLinkFn,
 	listLinksFn,
 	moveLinkFn,
-	prepareUploadFn,
 	saveLinkFn,
 } from "../../server/admin-fns";
 import { getAdminSessionFn, logoutFn } from "../../server/auth-fns";
@@ -38,20 +38,7 @@ function Admin() {
 			await moveLinkFn({ data: { id, direction } });
 			await changed();
 		},
-		async upload(file) {
-			const { key, uploadUrl } = await prepareUploadFn({
-				data: { type: file.type, size: file.size },
-			});
-			// Straight to R2: Netlify's request limit never sees the file.
-			const response = await fetch(uploadUrl, {
-				method: "PUT",
-				headers: { "Content-Type": file.type },
-				body: file,
-			}).catch(() => null);
-			if (!response?.ok)
-				throw new Error("Unggah gagal. Periksa aturan CORS bucket R2.");
-			return key;
-		},
+		upload: uploadImage,
 		async logout() {
 			await logoutFn();
 			await router.navigate({ to: "/admin/login" });

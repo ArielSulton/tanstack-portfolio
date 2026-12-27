@@ -1,4 +1,9 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	Outlet,
+	useLocation,
+} from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin")({
 	head: () => ({
@@ -16,12 +21,26 @@ export const Route = createFileRoute("/admin")({
 			<a href="/admin/login">Ke halaman masuk</a>
 		</Shell>
 	),
-	component: () => (
+	component: Admin,
+});
+
+function Admin() {
+	const signingIn = /\/admin\/(login|callback)/.test(useLocation().pathname);
+	return (
 		<Shell>
+			{!signingIn && (
+				<nav className="admin-nav" aria-label="Admin">
+					<Link to="/admin" activeOptions={{ exact: true }}>
+						Links
+					</Link>
+					<Link to="/admin/products">Produk</Link>
+					<Link to="/admin/orders">Pesanan</Link>
+				</nav>
+			)}
 			<Outlet />
 		</Shell>
-	),
-});
+	);
+}
 
 function Shell({ children }: { children: React.ReactNode }) {
 	return (

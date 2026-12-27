@@ -30,6 +30,26 @@ describe("keep-alive", () => {
 		expect(config.schedule).toBe("@hourly");
 	});
 
+	it("then settles waiting orders when the shop is configured", async () => {
+		const fetch = stub("https://db.example.supabase.co");
+		for (const [name, value] of [
+			["SITE_URL", "https://site.test"],
+			["ORDER_SECRET", "s".repeat(32)],
+			["MAYAR_ENV", "sandbox"],
+			["MAYAR_API_KEY", "key"],
+			["RESEND_API_KEY", "key"],
+			["EMAIL_FROM", "toko@site.test"],
+		] as const)
+			vi.stubEnv(name, value);
+		expect((await keepAlive()).status).toBe(204);
+		const urls = fetch.mock.calls.map((call) => String((call as unknown[])[0]));
+		expect(urls.map((url) => /rest\/v1\/(\w+)/.exec(url)?.[1])).toEqual([
+			"link_rows",
+			"orders",
+			"orders",
+		]);
+	});
+
 	it("imports nothing from TanStack Start, which Netlify cannot bundle", () => {
 		const seen = new Set<string>();
 		const walk = (file: string) => {

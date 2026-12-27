@@ -43,10 +43,11 @@ export function parseLinkInput(data: unknown): LinkInput {
 	};
 }
 
-const isUpload = (thumbnail: string | null | undefined): thumbnail is string =>
-	Boolean(thumbnail && THUMBNAIL_KEY.test(thumbnail));
+export const isUpload = (
+	thumbnail: string | null | undefined,
+): thumbnail is string => Boolean(thumbnail && THUMBNAIL_KEY.test(thumbnail));
 
-function isKnownThumbnail(thumbnail: string): boolean {
+export function isKnownThumbnail(thumbnail: string): boolean {
 	if (thumbnail.startsWith("/")) return isAllowedUrl(thumbnail);
 	if (thumbnail.startsWith("icon:"))
 		return (ICON_NAMES as readonly string[]).includes(thumbnail.slice(5));
@@ -54,7 +55,7 @@ function isKnownThumbnail(thumbnail: string): boolean {
 }
 
 /** The browser uploads straight to R2, so what arrived is checked here. */
-async function checkUpload(key: string, files: FileStore | null) {
+export async function checkUpload(key: string, files: FileStore | null) {
 	if (!files) throw new AdminInputError("Penyimpanan R2 belum dikonfigurasi.");
 	const object = await files.head(key);
 	const extension = key.slice(key.lastIndexOf(".") + 1);
@@ -69,11 +70,11 @@ async function checkUpload(key: string, files: FileStore | null) {
 }
 
 /** An object left behind costs a few KB; it must not fail the change that was made. */
-async function discard(key: string, files: FileStore | null) {
+export async function discard(key: string, files: FileStore | null) {
 	try {
 		await files?.remove(key);
 	} catch (error) {
-		console.error("links: could not remove an old upload", error);
+		console.error("admin: could not remove an old upload", error);
 	}
 }
 

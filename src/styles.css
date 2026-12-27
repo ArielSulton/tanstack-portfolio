@@ -560,3 +560,22 @@ a.links-row:active { transform: scale(.98); }
 .admin-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-error { margin: 0; color: var(--destructive); font-weight: 600; }
 .admin-input[type="file"] { padding-block: 5px; }
+.admin-textarea { height: auto; padding-block: 8px; resize: vertical; }
+.admin-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-nav a { padding: 8px 14px; border: 1px solid var(--border); border-radius: 99px; font-size: .9rem; font-weight: 600; }
+.admin-nav a[data-status="active"] { background: var(--primary); color: var(--primary-foreground); }
+
+/* Shop: the buyer's pages, plain like the admin, reusing its cards and fields. */
+.shop-page { display: grid; gap: 16px; align-content: start; width: min(520px, 100%); min-height: 100svh; margin-inline: auto; padding: 112px 16px 64px; }
+.shop-page h1 { margin: 0; font-size: 1.8rem; font-weight: 730; }
+.shop-page h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+.shop-page p { margin: 0; }
+.shop-cover { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; }
+.shop-description { white-space: pre-line; }
+.shop-price { font-size: 1.25rem; font-weight: 730; color: var(--purple-ink); }
+.shop-note { font-size: .85rem; color: var(--muted-foreground); }
+.shop-form { display: grid; gap: 12px; }
+.shop-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 0; border-radius: 99px; background: var(--primary); color: var(--primary-foreground); font: inherit; font-weight: 650; cursor: pointer; }
+.shop-button:disabled { opacity: .6; cursor: default; }
+.shop-back { justify-self: center; font-size: .9rem; text-decoration: underline; }
+.shop-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

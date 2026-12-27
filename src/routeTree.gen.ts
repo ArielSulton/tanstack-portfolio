@@ -11,12 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as EbookRouteImport } from './routes/ebook'
 import { Route as LinksRouteImport } from './routes/links'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCallbackRouteImport } from './routes/admin/callback'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
+import { Route as AdminProductsRouteImport } from './routes/admin/products'
+import { Route as ApiMayarWebhookRouteImport } from './routes/api/mayar-webhook'
 import { Route as AppsSimakRouteImport } from './routes/apps/simak'
 import { Route as MediaSplatRouteImport } from './routes/media/$'
+import { Route as OrderTokenIndexRouteImport } from './routes/order/$token/index'
+import { Route as OrderTokenDownloadRouteImport } from './routes/order/$token/download'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EbookRoute = EbookRouteImport.update({
+  id: '/ebook',
+  path: '/ebook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LinksRoute = LinksRouteImport.update({
@@ -48,6 +59,21 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminProductsRoute = AdminProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const ApiMayarWebhookRoute = ApiMayarWebhookRouteImport.update({
+  id: '/api/mayar-webhook',
+  path: '/api/mayar-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppsSimakRoute = AppsSimakRouteImport.update({
   id: '/apps/simak',
   path: '/apps/simak',
@@ -58,75 +84,125 @@ const MediaSplatRoute = MediaSplatRouteImport.update({
   path: '/media/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderTokenIndexRoute = OrderTokenIndexRouteImport.update({
+  id: '/order/$token/',
+  path: '/order/$token/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderTokenDownloadRoute = OrderTokenDownloadRouteImport.update({
+  id: '/order/$token/download',
+  path: '/order/$token/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/ebook': typeof EbookRoute
   '/links': typeof LinksRoute
   '/admin/callback': typeof AdminCallbackRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
+  '/api/mayar-webhook': typeof ApiMayarWebhookRoute
   '/apps/simak': typeof AppsSimakRoute
   '/media/$': typeof MediaSplatRoute
   '/admin/': typeof AdminIndexRoute
+  '/order/$token/download': typeof OrderTokenDownloadRoute
+  '/order/$token/': typeof OrderTokenIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ebook': typeof EbookRoute
   '/links': typeof LinksRoute
   '/admin/callback': typeof AdminCallbackRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
+  '/api/mayar-webhook': typeof ApiMayarWebhookRoute
   '/apps/simak': typeof AppsSimakRoute
   '/media/$': typeof MediaSplatRoute
   '/admin': typeof AdminIndexRoute
+  '/order/$token/download': typeof OrderTokenDownloadRoute
+  '/order/$token': typeof OrderTokenIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/ebook': typeof EbookRoute
   '/links': typeof LinksRoute
   '/admin/callback': typeof AdminCallbackRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
+  '/api/mayar-webhook': typeof ApiMayarWebhookRoute
   '/apps/simak': typeof AppsSimakRoute
   '/media/$': typeof MediaSplatRoute
   '/admin/': typeof AdminIndexRoute
+  '/order/$token/download': typeof OrderTokenDownloadRoute
+  '/order/$token/': typeof OrderTokenIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/ebook'
     | '/links'
     | '/admin/callback'
     | '/admin/login'
+    | '/admin/orders'
+    | '/admin/products'
+    | '/api/mayar-webhook'
     | '/apps/simak'
     | '/media/$'
     | '/admin/'
+    | '/order/$token/download'
+    | '/order/$token/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ebook'
     | '/links'
     | '/admin/callback'
     | '/admin/login'
+    | '/admin/orders'
+    | '/admin/products'
+    | '/api/mayar-webhook'
     | '/apps/simak'
     | '/media/$'
     | '/admin'
+    | '/order/$token/download'
+    | '/order/$token'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/ebook'
     | '/links'
     | '/admin/callback'
     | '/admin/login'
+    | '/admin/orders'
+    | '/admin/products'
+    | '/api/mayar-webhook'
     | '/apps/simak'
     | '/media/$'
     | '/admin/'
+    | '/order/$token/download'
+    | '/order/$token/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  EbookRoute: typeof EbookRoute
   LinksRoute: typeof LinksRoute
+  ApiMayarWebhookRoute: typeof ApiMayarWebhookRoute
   AppsSimakRoute: typeof AppsSimakRoute
   MediaSplatRoute: typeof MediaSplatRoute
+  OrderTokenDownloadRoute: typeof OrderTokenDownloadRoute
+  OrderTokenIndexRoute: typeof OrderTokenIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -143,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ebook': {
+      id: '/ebook'
+      path: '/ebook'
+      fullPath: '/ebook'
+      preLoaderRoute: typeof EbookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/links': {
@@ -173,6 +256,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/products': {
+      id: '/admin/products'
+      path: '/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AdminProductsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/api/mayar-webhook': {
+      id: '/api/mayar-webhook'
+      path: '/api/mayar-webhook'
+      fullPath: '/api/mayar-webhook'
+      preLoaderRoute: typeof ApiMayarWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/apps/simak': {
       id: '/apps/simak'
       path: '/apps/simak'
@@ -187,18 +291,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order/$token/': {
+      id: '/order/$token/'
+      path: '/order/$token'
+      fullPath: '/order/$token/'
+      preLoaderRoute: typeof OrderTokenIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order/$token/download': {
+      id: '/order/$token/download'
+      path: '/order/$token/download'
+      fullPath: '/order/$token/download'
+      preLoaderRoute: typeof OrderTokenDownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AdminRouteRouteChildren {
   AdminCallbackRoute: typeof AdminCallbackRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminOrdersRoute: typeof AdminOrdersRoute
+  AdminProductsRoute: typeof AdminProductsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminCallbackRoute: AdminCallbackRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminOrdersRoute: AdminOrdersRoute,
+  AdminProductsRoute: AdminProductsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -209,9 +331,13 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  EbookRoute: EbookRoute,
   LinksRoute: LinksRoute,
+  ApiMayarWebhookRoute: ApiMayarWebhookRoute,
   AppsSimakRoute: AppsSimakRoute,
   MediaSplatRoute: MediaSplatRoute,
+  OrderTokenDownloadRoute: OrderTokenDownloadRoute,
+  OrderTokenIndexRoute: OrderTokenIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

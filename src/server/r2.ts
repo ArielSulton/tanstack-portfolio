@@ -6,6 +6,7 @@ import type { FileStore } from "./ports";
 
 const TIMEOUT_MS = 6000;
 const UPLOAD_SECONDS = 300;
+const DOWNLOAD_SECONDS = 300;
 
 export function createFileStore(
 	env: R2Env,
@@ -43,6 +44,19 @@ export function createFileStore(
 					aws: { signQuery: true, allHeaders: true },
 				},
 			);
+			return signed.url;
+		},
+		async downloadUrl(key, fileName) {
+			const url = new URL(urlOf(key));
+			const plain = fileName.replace(/[^\x20-\x7e]|["\\]/g, "_");
+			url.searchParams.set("X-Amz-Expires", String(DOWNLOAD_SECONDS));
+			url.searchParams.set(
+				"response-content-disposition",
+				`attachment; filename="${plain}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+			);
+			const signed = await client.sign(url.toString(), {
+				aws: { signQuery: true },
+			});
 			return signed.url;
 		},
 		async head(key) {

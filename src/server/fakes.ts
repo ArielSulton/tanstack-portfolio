@@ -45,6 +45,9 @@ export function memoryFiles(
 		async uploadUrl(key) {
 			return `https://upload.test/${key}`;
 		},
+		async downloadUrl(key) {
+			return `https://download.test/${key}`;
+		},
 		async head(key) {
 			return objects.get(key) ?? null;
 		},
