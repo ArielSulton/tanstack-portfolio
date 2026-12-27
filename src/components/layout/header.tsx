@@ -13,7 +13,6 @@ const navigation = [
 
 // Standalone pages (for example /apps/simak) have no home-page sections, so the
 // island offers a single link back to the portfolio instead of broken anchors.
-const standaloneNavigation = [{ name: "Portofolio", href: "/" }];
 
 // After a client-side navigation the new page can commit a frame after the
 // header re-renders, so wait briefly for its landmarks instead of giving up.
@@ -34,9 +33,14 @@ function whenPresent(
 
 export function Header() {
 	const menuId = useId();
-	const isHome = useRouterState({
-		select: (state) => state.location.pathname === "/",
+	const pathname = useRouterState({
+		select: (state) => state.location.pathname,
 	});
+	const isHome = pathname === "/";
+	// The link page is in English, the app pages are in Indonesian.
+	const standaloneNavigation = [
+		{ name: pathname === "/links" ? "Portfolio" : "Portofolio", href: "/" },
+	];
 	const [open, setOpen] = useState(false);
 	const [dark, setDark] = useState(false);
 	const [desktop, setDesktop] = useState(false);

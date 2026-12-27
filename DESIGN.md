@@ -366,3 +366,11 @@ The profile uses a 640 x 640 WebP derived from the original transparent PNG, pre
 ### App Landing Pages
 
 The Simak landing page at `/apps/simak` shares the portfolio's centered hero, display typography, purple detail, reflective glass panel, pill actions, and rectangular wallpaper edge. `HeroBackdrop` owns the shared animated wallpaper and static reduced-motion fallback for both routes. The app icon sits above its name panel; app-specific copy and release status remain intact, with actions below the panel. The first themed product screenshot follows the hero on the reading ground. Subsequent sections use the existing section rhythm and shared frosted surface rule. Theme selection persists between the app and portfolio; screenshot variants follow that same selection. The standalone island offers a route back to the portfolio.
+
+### Link Page
+
+`/links` is the link-in-bio page for social profiles; the portfolio stays at `/`. It reuses `HeroBackdrop` behind a single short column (520px maximum): a glass introduction with the portrait and award title, then one frosted pill row per entry stored in Supabase (`src/data/links.ts` is the fallback when the database is absent or down), each with a circular thumbnail (an image, or an icon when there is none), then labelled social pills. Pills carry the handle so the two Instagram accounts stay distinguishable. A row without a URL is not a link and reads "Segera".
+
+### Admin
+
+`/admin` edits those rows and is a plain form tool: one card per row on the theme background, native inputs, Indonesian copy, no wallpaper and no motion. It is not indexed.
