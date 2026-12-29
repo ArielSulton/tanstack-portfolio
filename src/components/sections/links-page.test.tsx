@@ -144,10 +144,10 @@ describe("Links page", () => {
 			"Links | Ariel Sulton",
 		);
 		expect(head.links).toEqual([
-			{ rel: "canonical", href: "https://arielsulton.web.id/links" },
+			{ rel: "canonical", href: "https://arielsulton.com/links" },
 		]);
 		expect(readFileSync("public/sitemap.xml", "utf8")).toContain(
-			"<loc>https://arielsulton.web.id/links</loc>",
+			"<loc>https://arielsulton.com/links</loc>",
 		);
 	});
 });

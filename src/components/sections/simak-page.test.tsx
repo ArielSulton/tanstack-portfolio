@@ -376,7 +376,7 @@ describe("Page heads", () => {
 	it("declares exactly one canonical pointing at the Simak URL", () => {
 		const canonicals = linksOf(head, "canonical");
 		expect(canonicals).toHaveLength(1);
-		expect(canonicals[0].href).toBe("https://arielsulton.web.id/apps/simak");
+		expect(canonicals[0].href).toBe("https://arielsulton.com/apps/simak");
 	});
 
 	it("sets the title, description and Open Graph / Twitter fields once each", () => {
@@ -418,16 +418,14 @@ describe("Page heads", () => {
 		};
 		const canonicals = linksOf(homeHead, "canonical");
 		expect(canonicals).toHaveLength(1);
-		expect(canonicals[0].href).toBe("https://arielsulton.web.id/");
+		expect(canonicals[0].href).toBe("https://arielsulton.com/");
 	});
 });
 
 describe("Sitemap", () => {
 	it("lists the home page and the Simak page", () => {
 		const sitemap = readFileSync("public/sitemap.xml", "utf8");
-		expect(sitemap).toContain("<loc>https://arielsulton.web.id/</loc>");
-		expect(sitemap).toContain(
-			"<loc>https://arielsulton.web.id/apps/simak</loc>",
-		);
+		expect(sitemap).toContain("<loc>https://arielsulton.com/</loc>");
+		expect(sitemap).toContain("<loc>https://arielsulton.com/apps/simak</loc>");
 	});
 });
