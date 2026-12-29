@@ -1,42 +1,49 @@
-import type { LinkRow } from "../lib/links";
-import type { SupabaseEnv } from "./env";
+import { asc, eq } from "drizzle-orm";
+import { linkRows } from "../db/schema";
+import { type Database, run } from "./database";
 import type { LinkStore } from "./ports";
-import { check, serviceClient } from "./supabase-shared";
 
 /** No TanStack imports: the keep-alive Netlify function bundles this file. */
 
-/** The `link_rows` table, with the secret key: the table is closed to everyone else. */
-export function createLinkStore(
-	env: SupabaseEnv,
-	options: { fetch?: typeof fetch } = {},
-): LinkStore {
-	const client = serviceClient(env, options.fetch);
-	const table = () => client.from("link_rows");
+export function createLinkStore(db: Database): LinkStore {
 	return {
-		async list() {
-			const { data, error } = await table()
-				.select("id,title,url,thumbnail,visible")
-				.order("position")
-				.order("created_at");
-			check("list", error);
-			return (data ?? []) as LinkRow[];
-		},
+		list: () =>
+			run(
+				"list",
+				db
+					.select({
+						id: linkRows.id,
+						title: linkRows.title,
+						url: linkRows.url,
+						thumbnail: linkRows.thumbnail,
+						visible: linkRows.visible,
+					})
+					.from(linkRows)
+					.orderBy(asc(linkRows.position), asc(linkRows.createdAt)),
+			),
 		async insert(row, position) {
-			const { error } = await table().insert({ ...row, position });
-			check("insert", error);
+			await run("insert", db.insert(linkRows).values({ ...row, position }));
 		},
 		async update(id, patch) {
-			const { data, error } = await table()
-				.update({ ...patch, updated_at: new Date().toISOString() })
-				.eq("id", id)
-				.select("id");
-			check("update", error);
-			return Boolean(data?.length);
+			const changed = await run(
+				"update",
+				db
+					.update(linkRows)
+					.set({ ...patch, updatedAt: new Date() })
+					.where(eq(linkRows.id, id))
+					.returning({ id: linkRows.id }),
+			);
+			return changed.length > 0;
 		},
 		async remove(id) {
-			const { data, error } = await table().delete().eq("id", id).select("id");
-			check("remove", error);
-			return Boolean(data?.length);
+			const removed = await run(
+				"remove",
+				db
+					.delete(linkRows)
+					.where(eq(linkRows.id, id))
+					.returning({ id: linkRows.id }),
+			);
+			return removed.length > 0;
 		},
 	};
 }

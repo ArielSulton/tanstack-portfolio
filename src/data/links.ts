@@ -9,7 +9,7 @@ const row = (
 ): LinkRow => ({ id, title, url, thumbnail, visible: true });
 
 // Shown when the database is not configured or cannot be reached. The managed
-// rows live in Supabase (supabase/migrations/0001_link_rows.sql seeds them).
+// rows live in the database (drizzle/0001_close_and_seed.sql seeds them).
 export const fallbackRows: LinkRow[] = [
 	row(
 		"learn",

@@ -30,7 +30,7 @@ async function stores() {
 	const products = productStore();
 	const orders = orderStore();
 	if (!products || !orders)
-		throw new AdminInputError("Supabase belum dikonfigurasi.");
+		throw new AdminInputError("Database belum dikonfigurasi.");
 	return { products, orders, files: fileStore() };
 }
 

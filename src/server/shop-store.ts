@@ -1,198 +1,205 @@
-import type { Order, Product } from "../lib/shop";
-import type { SupabaseEnv } from "./env";
-import type { NewProduct, OrderStore, ProductStore } from "./shop-ports";
-import { check, serviceClient } from "./supabase-shared";
+import {
+	and,
+	asc,
+	count,
+	desc,
+	eq,
+	gte,
+	inArray,
+	isNull,
+	sql,
+} from "drizzle-orm";
+import { orders, products } from "../db/schema";
+import type { Order, OrderStatus, Product } from "../lib/shop";
+import { type Database, DatabaseError, run } from "./database";
+import type { OrderStore, ProductStore } from "./shop-ports";
 
 /**
- * The `products` and `orders` tables, with the secret key. No TanStack imports:
- * the hourly Netlify function bundles this file.
+ * The `products` and `orders` tables. No TanStack imports: the hourly Netlify
+ * function bundles this file.
  */
 
-const PRODUCT_COLUMNS = {
-	id: "id",
-	kind: "kind",
-	title: "title",
-	description: "description",
-	price: "price",
-	thumbnail: "thumbnail",
-	fileKey: "file_key",
-	fileName: "file_name",
-	fileSize: "file_size",
-	published: "published",
-} as const;
+const PRODUCT = {
+	id: products.id,
+	kind: products.kind,
+	title: products.title,
+	description: products.description,
+	price: products.price,
+	thumbnail: products.thumbnail,
+	fileKey: products.fileKey,
+	fileName: products.fileName,
+	fileSize: products.fileSize,
+	published: products.published,
+};
 
-const ORDER_COLUMNS = {
-	id: "id",
-	productId: "product_id",
-	buyerName: "buyer_name",
-	buyerEmail: "buyer_email",
-	buyerMobile: "buyer_mobile",
-	amount: "amount",
-	status: "status",
-	invoiceId: "mayar_invoice_id",
-	payLink: "mayar_link",
-	createdAt: "created_at",
-	paidAt: "paid_at",
-	emailSentAt: "email_sent_at",
-	checkedAt: "checked_at",
-} as const;
+const iso = (time: Date | null) => time?.toISOString() ?? null;
 
-type Columns = Record<string, string>;
-
-const select = (columns: Columns) => Object.values(columns).join(",");
-
-const fromRow = <T>(columns: Columns, row: Record<string, unknown>) =>
-	Object.fromEntries(
-		Object.entries(columns).map(([field, column]) => [field, row[column]]),
-	) as T;
-
-const toRow = (columns: Columns, value: object) =>
-	Object.fromEntries(
-		Object.entries(value).map(([field, item]) => [columns[field], item]),
-	);
+const readOrder = (row: typeof orders.$inferSelect): Order => ({
+	...row,
+	createdAt: row.createdAt.toISOString(),
+	paidAt: iso(row.paidAt),
+	emailSentAt: iso(row.emailSentAt),
+	checkedAt: iso(row.checkedAt),
+});
 
 /** Ids come from URLs and forms; anything else would be a database error. */
 const isUuid = (id: string) =>
 	/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
 
-type Options = { fetch?: typeof fetch };
+/** Foreign key violation; Postgres 18 reports `restrict` with its own code. */
+const STILL_REFERENCED = new Set(["23001", "23503"]);
 
-export function createProductStore(
-	env: SupabaseEnv,
-	options: Options = {},
-): ProductStore {
-	const client = serviceClient(env, options.fetch);
-	const table = () => client.from("products");
-	const read = (row: unknown) =>
-		fromRow<Product>(PRODUCT_COLUMNS, row as Record<string, unknown>);
+export function createProductStore(db: Database): ProductStore {
 	return {
-		async list() {
-			const { data, error } = await table()
-				.select(select(PRODUCT_COLUMNS))
-				.order("created_at");
-			check("list products", error);
-			return (data ?? []).map(read);
-		},
-		async get(id) {
+		list: () =>
+			run(
+				"list products",
+				db.select(PRODUCT).from(products).orderBy(asc(products.createdAt)),
+			),
+		async get(id): Promise<Product | null> {
 			if (!isUuid(id)) return null;
-			const { data, error } = await table()
-				.select(select(PRODUCT_COLUMNS))
-				.eq("id", id)
-				.limit(1);
-			check("get product", error);
-			return data?.[0] ? read(data[0]) : null;
+			const [row] = await run(
+				"get product",
+				db.select(PRODUCT).from(products).where(eq(products.id, id)).limit(1),
+			);
+			return row ?? null;
 		},
-		async insert(product: NewProduct) {
-			const { error } = await table().insert(toRow(PRODUCT_COLUMNS, product));
-			check("insert product", error);
+		async insert(product) {
+			await run("insert product", db.insert(products).values(product));
 		},
 		async update(id, patch) {
-			const { data, error } = await table()
-				.update({
-					...toRow(PRODUCT_COLUMNS, patch),
-					updated_at: new Date().toISOString(),
-				})
-				.eq("id", id)
-				.select("id");
-			check("update product", error);
-			return Boolean(data?.length);
+			const changed = await run(
+				"update product",
+				db
+					.update(products)
+					.set({ ...patch, updatedAt: new Date() })
+					.where(eq(products.id, id))
+					.returning({ id: products.id }),
+			);
+			return changed.length > 0;
 		},
 		async remove(id) {
-			const { data, error } = await table().delete().eq("id", id).select("id");
-			// Foreign key violation: an order points at this product.
-			if (error?.code === "23503") return "has-orders";
-			check("remove product", error);
-			return data?.length ? "removed" : "missing";
+			try {
+				const removed = await run(
+					"remove product",
+					db
+						.delete(products)
+						.where(eq(products.id, id))
+						.returning({ id: products.id }),
+				);
+				return removed.length ? "removed" : "missing";
+			} catch (error) {
+				// An order points at this product.
+				if (error instanceof DatabaseError && STILL_REFERENCED.has(error.code))
+					return "has-orders";
+				throw error;
+			}
 		},
 	};
 }
 
-export function createOrderStore(
-	env: SupabaseEnv,
-	options: Options = {},
-): OrderStore {
-	const client = serviceClient(env, options.fetch);
-	const table = () => client.from("orders");
-	const columns = select(ORDER_COLUMNS);
-	const read = (row: unknown) =>
-		fromRow<Order>(ORDER_COLUMNS, row as Record<string, unknown>);
-
-	async function set(id: string, patch: Record<string, string>) {
-		const { error } = await table().update(patch).eq("id", id);
-		check("update order", error);
+export function createOrderStore(db: Database): OrderStore {
+	async function set(id: string, patch: Partial<typeof orders.$inferInsert>) {
+		await run(
+			"update order",
+			db.update(orders).set(patch).where(eq(orders.id, id)),
+		);
 	}
-	async function move(id: string, patch: object, from: string[]) {
-		const query = table().update(patch).eq("id", id);
-		const { data, error } = await (from.length === 1
-			? query.eq("status", from[0] as string)
-			: query.in("status", from)
-		).select("id");
-		check("move order", error);
-		return Boolean(data?.length);
+	async function move(
+		id: string,
+		patch: Partial<typeof orders.$inferInsert>,
+		from: OrderStatus[],
+	) {
+		const moved = await run(
+			"move order",
+			db
+				.update(orders)
+				.set(patch)
+				.where(and(eq(orders.id, id), inArray(orders.status, from)))
+				.returning({ id: orders.id }),
+		);
+		return moved.length > 0;
 	}
 
 	return {
 		async insert(order) {
-			const { data, error } = await table()
-				.insert(toRow(ORDER_COLUMNS, order))
-				.select(columns)
-				.single();
-			check("insert order", error);
-			return read(data);
+			const [row] = await run(
+				"insert order",
+				db.insert(orders).values(order).returning(),
+			);
+			if (!row) throw new DatabaseError("insert order", "?");
+			return readOrder(row);
 		},
 		async get(id) {
 			if (!isUuid(id)) return null;
-			const { data, error } = await table()
-				.select(columns)
-				.eq("id", id)
-				.limit(1);
-			check("get order", error);
-			return data?.[0] ? read(data[0]) : null;
+			const [row] = await run(
+				"get order",
+				db.select().from(orders).where(eq(orders.id, id)).limit(1),
+			);
+			return row ? readOrder(row) : null;
 		},
 		async findByInvoice(ids) {
 			const safe = ids.filter((id) => /^[\w-]{1,100}$/.test(id));
 			if (!safe.length) return null;
-			const { data, error } = await table()
-				.select(columns)
-				.in("mayar_invoice_id", safe)
-				.limit(1);
-			check("find order", error);
-			return data?.[0] ? read(data[0]) : null;
+			const [row] = await run(
+				"find order",
+				db
+					.select()
+					.from(orders)
+					.where(inArray(orders.invoiceId, safe))
+					.limit(1),
+			);
+			return row ? readOrder(row) : null;
 		},
-		setInvoice: (id, invoiceId, payLink) =>
-			set(id, { mayar_invoice_id: invoiceId, mayar_link: payLink }),
+		setInvoice: (id, invoiceId, payLink) => set(id, { invoiceId, payLink }),
 		markPaid: (id, at) =>
-			move(id, { status: "paid", paid_at: at }, ["pending", "expired"]),
+			move(id, { status: "paid", paidAt: new Date(at) }, [
+				"pending",
+				"expired",
+			]),
 		markExpired: (id) => move(id, { status: "expired" }, ["pending"]),
-		markChecked: (id, at) => set(id, { checked_at: at }),
-		markEmailSent: (id, at) => set(id, { email_sent_at: at }),
+		markChecked: (id, at) => set(id, { checkedAt: new Date(at) }),
+		markEmailSent: (id, at) => set(id, { emailSentAt: new Date(at) }),
 		async countSince(email, since) {
-			const { count, error } = await table()
-				.select("id", { count: "exact", head: true })
-				.eq("buyer_email", email)
-				.gte("created_at", since);
-			check("count orders", error);
-			return count ?? 0;
+			const [row] = await run(
+				"count orders",
+				db
+					.select({ total: count() })
+					.from(orders)
+					.where(
+						and(
+							eq(orders.buyerEmail, email),
+							gte(orders.createdAt, new Date(since)),
+						),
+					),
+			);
+			return row?.total ?? 0;
 		},
 		async due(kind, limit) {
-			const query = table().select(columns);
-			const { data, error } = await (kind === "pending"
-				? query.eq("status", "pending")
-				: query.eq("status", "paid").is("email_sent_at", null)
-			)
-				.order("checked_at", { ascending: true, nullsFirst: true })
-				.order("created_at")
-				.limit(limit);
-			check("due orders", error);
-			return (data ?? []).map(read);
+			const rows = await run(
+				"due orders",
+				db
+					.select()
+					.from(orders)
+					.where(
+						kind === "pending"
+							? eq(orders.status, "pending")
+							: and(eq(orders.status, "paid"), isNull(orders.emailSentAt)),
+					)
+					.orderBy(
+						sql`${orders.checkedAt} asc nulls first`,
+						asc(orders.createdAt),
+					)
+					.limit(limit),
+			);
+			return rows.map(readOrder);
 		},
 		async latest(limit) {
-			const { data, error } = await table()
-				.select(columns)
-				.order("created_at", { ascending: false })
-				.limit(limit);
-			check("latest orders", error);
-			return (data ?? []).map(read);
+			const rows = await run(
+				"latest orders",
+				db.select().from(orders).orderBy(desc(orders.createdAt)).limit(limit),
+			);
+			return rows.map(readOrder);
 		},
 	};
 }

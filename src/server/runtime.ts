@@ -1,3 +1,4 @@
+import { sharedDatabase } from "./database";
 import { readEnv } from "./env";
 import { createLinkStore } from "./link-store";
 import { createPayments } from "./mayar";
@@ -9,11 +10,23 @@ import { createOrderStore, createProductStore } from "./shop-store";
 
 /** Wires the ports to this deployment's environment. Server only. */
 
-export const appEnv = () => readEnv(process.env);
+// Read on every request; a partial setup is reported once per instance.
+let warned = false;
+
+export const appEnv = () =>
+	readEnv(process.env, (message) => {
+		if (!warned) console.warn(message);
+		warned = true;
+	});
+
+const database = () => {
+	const { supabase } = appEnv();
+	return supabase && sharedDatabase(supabase.databaseUrl);
+};
 
 export function linkStore(): LinkStore | null {
-	const { supabase } = appEnv();
-	return supabase && createLinkStore(supabase);
+	const db = database();
+	return db && createLinkStore(db);
 }
 
 export function fileStore(): FileStore | null {
@@ -22,13 +35,13 @@ export function fileStore(): FileStore | null {
 }
 
 export function productStore(): ProductStore | null {
-	const { supabase } = appEnv();
-	return supabase && createProductStore(supabase);
+	const db = database();
+	return db && createProductStore(db);
 }
 
 export function orderStore(): OrderStore | null {
-	const { supabase } = appEnv();
-	return supabase && createOrderStore(supabase);
+	const db = database();
+	return db && createOrderStore(db);
 }
 
 const unset = (service: string) => async (): Promise<never> => {
@@ -41,11 +54,12 @@ const unset = (service: string) => async (): Promise<never> => {
  * those calls fail and `fulfil` leaves the order as it is.
  */
 export function orderDeps(): ShopDeps | null {
-	const { supabase, shop, mayar, email } = appEnv();
-	if (!supabase || !shop) return null;
+	const { shop, mayar, email } = appEnv();
+	const db = database();
+	if (!db || !shop) return null;
 	return {
-		products: createProductStore(supabase),
-		orders: createOrderStore(supabase),
+		products: createProductStore(db),
+		orders: createOrderStore(db),
 		payments: mayar
 			? createPayments(mayar)
 			: { createInvoice: unset("Mayar"), getInvoice: unset("Mayar") },

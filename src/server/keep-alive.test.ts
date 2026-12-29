@@ -1,37 +1,65 @@
 // @vitest-environment node
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	describe,
+	expect,
+	it,
+	vi,
+} from "vitest";
 import keepAlive, { config } from "../../netlify/functions/keep-alive.mts";
+import { createTestDb } from "./test-db";
+
+const state = vi.hoisted(() => ({ db: null as unknown, connections: 0 }));
+vi.mock("./database", async (original) => ({
+	...(await original<typeof import("./database")>()),
+	sharedDatabase: () => {
+		state.connections++;
+		return state.db;
+	},
+}));
+
+const queries: string[] = [];
+let database: Awaited<ReturnType<typeof createTestDb>>;
+beforeAll(async () => {
+	database = await createTestDb({ logQuery: (query) => queries.push(query) });
+	state.db = database.db;
+	// The migrations are logged too.
+	queries.length = 0;
+}, 30_000);
+afterAll(() => database.client.close());
 
 afterEach(() => {
 	vi.unstubAllEnvs();
-	vi.unstubAllGlobals();
+	queries.length = 0;
+	state.connections = 0;
 });
 
 describe("keep-alive", () => {
-	const stub = (url: string) => {
+	const stub = () => {
 		for (const [name, value] of [
-			["SUPABASE_URL", url],
+			["SUPABASE_URL", "https://db.example.supabase.co"],
 			["SUPABASE_PUBLISHABLE_KEY", "pk"],
-			["SUPABASE_SECRET_KEY", "sk"],
+			["SUPABASE_SERVICE_ROLE_KEY", "sk"],
+			["DATABASE_URL", "postgres://u:p@db.example.test:6543/postgres"],
 			["ADMIN_EMAIL", "a@b.co"],
 		] as const)
 			vi.stubEnv(name, value);
-		const fetch = vi.fn(async () => Response.json([]));
-		vi.stubGlobal("fetch", fetch);
-		return fetch;
 	};
+	const tables = () => queries.map((query) => /from "(\w+)"/.exec(query)?.[1]);
 
 	it("reads the table once, every hour", async () => {
-		const fetch = stub("https://db.example.supabase.co");
+		stub();
 		expect((await keepAlive()).status).toBe(204);
-		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(tables()).toEqual(["link_rows"]);
 		expect(config.schedule).toBe("@hourly");
 	});
 
 	it("then settles waiting orders when the shop is configured", async () => {
-		const fetch = stub("https://db.example.supabase.co");
+		stub();
 		for (const [name, value] of [
 			["SITE_URL", "https://site.test"],
 			["ORDER_SECRET", "s".repeat(32)],
@@ -42,12 +70,7 @@ describe("keep-alive", () => {
 		] as const)
 			vi.stubEnv(name, value);
 		expect((await keepAlive()).status).toBe(204);
-		const urls = fetch.mock.calls.map((call) => String((call as unknown[])[0]));
-		expect(urls.map((url) => /rest\/v1\/(\w+)/.exec(url)?.[1])).toEqual([
-			"link_rows",
-			"orders",
-			"orders",
-		]);
+		expect(tables()).toEqual(["link_rows", "orders", "orders"]);
 	});
 
 	it("imports nothing from TanStack Start, which Netlify cannot bundle", () => {
@@ -69,9 +92,8 @@ describe("keep-alive", () => {
 		walk(resolve("netlify/functions/keep-alive.mts"));
 	});
 
-	it("does nothing without Supabase", async () => {
-		const fetch = stub("");
+	it("does nothing without a database", async () => {
 		expect((await keepAlive()).status).toBe(204);
-		expect(fetch).not.toHaveBeenCalled();
+		expect(state.connections).toBe(0);
 	});
 });

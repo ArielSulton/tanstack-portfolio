@@ -1,6 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
-import type { SupabaseEnv } from "./env";
-
 /** What the Supabase clients need. No TanStack imports: Netlify functions use it. */
 
 const TIMEOUT_MS = 3000;
@@ -30,14 +27,4 @@ export const realtime = {
 export function check(operation: string, error: { code?: string } | null) {
 	if (error)
 		throw new Error(`Supabase ${operation} failed (${error.code ?? "?"})`);
-}
-
-/** Reads and writes past row level security, for the server only. */
-export function serviceClient(env: SupabaseEnv, send?: typeof fetch) {
-	return createClient(env.url, env.secretKey, {
-		realtime,
-		auth: { persistSession: false, autoRefreshToken: false },
-		db: { retry: false },
-		global: { fetch: timed(send) },
-	});
 }

@@ -23,7 +23,7 @@ const adminCommand = createServerFn({ method: "POST" }).middleware([
 async function stores() {
 	const { linkStore, fileStore } = await import("./runtime");
 	const links = linkStore();
-	if (!links) throw new AdminInputError("Supabase belum dikonfigurasi.");
+	if (!links) throw new AdminInputError("Database belum dikonfigurasi.");
 	return { links, files: fileStore() };
 }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { orderDeps, shopDeps } from "./runtime";
+import { linkStore, orderDeps, shopDeps } from "./runtime";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -8,7 +8,8 @@ describe("without Mayar and Resend", () => {
 		for (const [name, value] of [
 			["SUPABASE_URL", "https://db.example.supabase.co"],
 			["SUPABASE_PUBLISHABLE_KEY", "pk"],
-			["SUPABASE_SECRET_KEY", "sk"],
+			["SUPABASE_SERVICE_ROLE_KEY", "sk"],
+			["DATABASE_URL", "postgres://u:p@db.example.test:6543/postgres"],
 			["ADMIN_EMAIL", "a@b.co"],
 			["SITE_URL", "https://site.test"],
 			["ORDER_SECRET", "s".repeat(32)],
@@ -42,4 +43,13 @@ describe("without Mayar and Resend", () => {
 		vi.stubEnv("ORDER_SECRET", "");
 		expect(orderDeps()).toBeNull();
 	});
+});
+
+it("has no stores while the setup is partial, and says so once", () => {
+	const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+	vi.stubEnv("DATABASE_URL", "postgres://u:p@db.example.test:6543/postgres");
+	expect(linkStore()).toBeNull();
+	expect(linkStore()).toBeNull();
+	expect(warn).toHaveBeenCalledTimes(1);
+	warn.mockRestore();
 });

@@ -1,7 +1,9 @@
+/** The database and the admin sign-in: one group, as in masalabs. */
 export type SupabaseEnv = {
 	url: string;
 	publishableKey: string;
-	secretKey: string;
+	serviceRoleKey: string;
+	databaseUrl: string;
 	adminEmail: string;
 };
 export type R2Env = {
@@ -40,7 +42,32 @@ function group<K extends string>(
 		: null;
 }
 
-export function readEnv(source: Record<string, string | undefined>): AppEnv {
+const SUPABASE_NAMES = {
+	url: "SUPABASE_URL",
+	publishableKey: "SUPABASE_PUBLISHABLE_KEY",
+	serviceRoleKey: "SUPABASE_SERVICE_ROLE_KEY",
+	databaseUrl: "DATABASE_URL",
+	adminEmail: "ADMIN_EMAIL",
+};
+
+/** `null` unless all five are set; a partial setup is reported by name. */
+function supabaseGroup(
+	source: Record<string, string | undefined>,
+	warn: (message: string) => void,
+): SupabaseEnv | null {
+	const values = group(source, SUPABASE_NAMES);
+	if (values) return { ...values, adminEmail: values.adminEmail.toLowerCase() };
+	const names = Object.values(SUPABASE_NAMES);
+	const missing = names.filter((name) => !source[name]?.trim());
+	if (missing.length < names.length)
+		warn(`Supabase setup is incomplete. Missing: ${missing.join(", ")}.`);
+	return null;
+}
+
+export function readEnv(
+	source: Record<string, string | undefined>,
+	warn: (message: string) => void = console.warn,
+): AppEnv {
 	const shop = group(source, {
 		siteUrl: "SITE_URL",
 		orderSecret: "ORDER_SECRET",
@@ -57,12 +84,7 @@ export function readEnv(source: Record<string, string | undefined>): AppEnv {
 				: null,
 		mayar: mayar && baseUrl ? { baseUrl, apiKey: mayar.apiKey } : null,
 		email: group(source, { apiKey: "RESEND_API_KEY", from: "EMAIL_FROM" }),
-		supabase: group(source, {
-			url: "SUPABASE_URL",
-			publishableKey: "SUPABASE_PUBLISHABLE_KEY",
-			secretKey: "SUPABASE_SECRET_KEY",
-			adminEmail: "ADMIN_EMAIL",
-		}),
+		supabase: supabaseGroup(source, warn),
 		r2: group(source, {
 			accountId: "R2_ACCOUNT_ID",
 			accessKeyId: "R2_ACCESS_KEY_ID",

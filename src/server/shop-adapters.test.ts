@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { createPayments } from "./mayar";
 import { createFileStore } from "./r2";
 import { createMailer } from "./resend";
-import { createOrderStore, createProductStore } from "./shop-store";
-
-const id = "0b7f3c1e-9a54-4d0e-8f43-2c6a1b9d5e70";
 
 type Call = { url: URL; method: string; headers: Headers; body: string };
 function fake(reply: unknown = {}, init: ResponseInit = {}) {
@@ -116,127 +113,6 @@ describe("createMailer", () => {
 		await expect(
 			createMailer(env, { fetch: fake({}, { status: 422 }).fetch }).send(mail),
 		).rejects.toThrow("422");
-	});
-});
-
-const supabase = {
-	url: "https://db.example.supabase.co",
-	publishableKey: "pk",
-	secretKey: "sk",
-	adminEmail: "a@b.co",
-};
-const record = {
-	id,
-	product_id: id,
-	buyer_name: "B",
-	buyer_email: "b@x.co",
-	buyer_mobile: "08",
-	amount: 1,
-	status: "pending",
-	mayar_invoice_id: "inv",
-	mayar_link: "https://pay.test",
-	created_at: "2026-12-28T00:00:00Z",
-	paid_at: null,
-	email_sent_at: null,
-};
-
-describe("createOrderStore", () => {
-	const store = (reply: unknown, init?: ResponseInit) => {
-		const net = fake(reply, init);
-		return { ...net, orders: createOrderStore(supabase, { fetch: net.fetch }) };
-	};
-
-	it("maps columns, and asks nothing for an id that is not a uuid", async () => {
-		const found = store([record]);
-		expect(await found.orders.get(id)).toMatchObject({
-			productId: id,
-			buyerEmail: "b@x.co",
-			invoiceId: "inv",
-			payLink: "https://pay.test",
-			createdAt: record.created_at,
-			emailSentAt: null,
-		});
-		expect(await found.orders.get("1; drop")).toBeNull();
-		expect(await found.orders.findByInvoice(['a",b', ""])).toBeNull();
-		expect(found.calls).toHaveLength(1);
-	});
-
-	it("moves status only from the allowed states", async () => {
-		const paid = store([]);
-		expect(await paid.orders.markPaid(id, "2026-12-28T00:00:00Z")).toBe(false);
-		expect(paid.calls[0]?.url.searchParams.get("status")).toBe(
-			"in.(pending,expired)",
-		);
-		const expired = store([{ id }]);
-		expect(await expired.orders.markExpired(id)).toBe(true);
-		expect(expired.calls[0]?.url.searchParams.get("status")).toBe("eq.pending");
-	});
-
-	it("counts recent orders of one buyer", async () => {
-		const { calls, orders } = store([], {
-			headers: { "content-range": "*/3" },
-		});
-		expect(await orders.countSince("b@x.co", "2026-12-28T00:00:00Z")).toBe(3);
-		expect(calls[0]?.url.searchParams.get("buyer_email")).toBe("eq.b@x.co");
-		expect(calls[0]?.url.searchParams.get("created_at")).toBe(
-			"gte.2026-12-28T00:00:00Z",
-		);
-	});
-
-	it("takes due orders least recently checked first", async () => {
-		const pending = store([record]);
-		await pending.orders.due("pending", 10);
-		const query = pending.calls[0]?.url.searchParams;
-		expect(query?.get("status")).toBe("eq.pending");
-		expect(query?.get("order")).toBe(
-			"checked_at.asc.nullsfirst,created_at.asc",
-		);
-		expect(query?.get("limit")).toBe("10");
-		const unsent = store([]);
-		await unsent.orders.due("unsent", 5);
-		expect(unsent.calls[0]?.url.searchParams.get("email_sent_at")).toBe(
-			"is.null",
-		);
-	});
-
-	it("throws when the database refuses", async () => {
-		await expect(
-			store({ code: "XX" }, { status: 500 }).orders.latest(5),
-		).rejects.toThrow("XX");
-	});
-});
-
-describe("createProductStore", () => {
-	const products = (reply: unknown, init?: ResponseInit) => {
-		const net = fake(reply, init);
-		return {
-			...net,
-			store: createProductStore(supabase, { fetch: net.fetch }),
-		};
-	};
-
-	it("maps columns both ways", async () => {
-		const read = products([
-			{ id, kind: "ebook", file_key: "files/x.pdf", file_size: 5 },
-		]);
-		expect(await read.store.get(id)).toMatchObject({
-			fileKey: "files/x.pdf",
-			fileSize: 5,
-		});
-		const write = products([{ id }]);
-		await write.store.update(id, { fileName: "a.pdf", published: true });
-		expect(JSON.parse(write.calls[0]?.body ?? "")).toMatchObject({
-			file_name: "a.pdf",
-			published: true,
-		});
-	});
-
-	it("says why a product was not removed", async () => {
-		expect(await products([{ id }]).store.remove(id)).toBe("removed");
-		expect(await products([]).store.remove(id)).toBe("missing");
-		expect(
-			await products({ code: "23503" }, { status: 409 }).store.remove(id),
-		).toBe("has-orders");
 	});
 });
 
