@@ -31,7 +31,7 @@ The generated route tree is maintained by the TanStack Vite plugin. Do not edit 
 
 The favicon, home-screen icons, and 1200 x 630 social preview use a still of the hero's light-mode wallpaper without text. Asset sources are recorded in `.impeccable/asset-provenance.json`.
 
-Canonical and social URLs use `https://arielsulton.web.id` in `src/routes/__root.tsx`. Update that value if the public domain changes. The contact form is configured in `src/components/sections/contact.tsx`. The "Download CV" button serves the English CV at `public/cv/CV_Mochammad Ariel Sulton.pdf`; replace that file to update it.
+Canonical and social URLs use `https://arielsulton.com` in `src/routes/__root.tsx`. Update that value if the public domain changes. The contact form is configured in `src/components/sections/contact.tsx`. The "Download CV" button serves the English CV at `public/cv/CV_Mochammad Ariel Sulton.pdf`; replace that file to update it.
 
 Respect `prefers-reduced-motion` and preserve the static CSS wallpaper fallback. Website copy uses ordinary hyphens and contains no em dashes.
 
@@ -63,6 +63,6 @@ Node and Bun versions are read from `netlify.toml`; the workflow also checks tha
 
 ## Search indexing
 
-The canonical homepage is `https://arielsulton.web.id/`; `https://arielsulton.web.id/apps/simak` is the only other page. Each route declares its own canonical link in its `head` (the root declares none, because TanStack does not deduplicate links). `public/sitemap.xml` lists both pages and `public/robots.txt` advertises the sitemap. The Netlify hostname permanently redirects to the custom domain while preserving paths. Section fragments are parts of the homepage and are not separate sitemap pages.
+The canonical homepage is `https://arielsulton.com/`; `https://arielsulton.com/apps/simak` is the only other page. Each route declares its own canonical link in its `head` (the root declares none, because TanStack does not deduplicate links). `public/sitemap.xml` lists both pages and `public/robots.txt` advertises the sitemap. The Netlify hostname permanently redirects to the custom domain while preserving paths. Section fragments are parts of the homepage and are not separate sitemap pages.
 
-Verify `https://arielsulton.web.id/` as a URL-prefix property in Google Search Console, submit `sitemap.xml`, and inspect the homepage URL to request indexing. Ownership verification requires the site owner's Google-provided HTML tag/file or DNS record. A successful deploy and valid sitemap make the page discoverable but do not guarantee inclusion or ranking in Google.
+Verify `https://arielsulton.com/` as a URL-prefix property in Google Search Console, submit `sitemap.xml`, and inspect the homepage URL to request indexing. Ownership verification requires the site owner's Google-provided HTML tag/file or DNS record. A successful deploy and valid sitemap make the page discoverable but do not guarantee inclusion or ranking in Google.

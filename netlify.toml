@@ -10,6 +10,13 @@
 
 [[redirects]]
   from = "https://arielsulton.netlify.app/*"
-  to = "https://arielsulton.web.id/:splat"
+  to = "https://arielsulton.com/:splat"
+  status = 301
+  force = true
+
+# The previous domain, so old links keep working while it is attached to the site.
+[[redirects]]
+  from = "https://arielsulton.web.id/*"
+  to = "https://arielsulton.com/:splat"
   status = 301
   force = true
