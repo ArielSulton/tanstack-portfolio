@@ -76,7 +76,7 @@ describe("Links page", () => {
 		);
 		expect(container.querySelector("main")?.id).toBe("main-content");
 		expect(container.querySelector(".links-intro p")?.textContent).toBe(
-			"AI & SE Engineer · Mawapres 1 Nasional ’26",
+			"AI & Software Engineer · Mawapres 1 Nasional ’26",
 		);
 		const photo = screen.getByRole("img", { name: profile.name });
 		expect(photo.getAttribute("src")).toBe("/images/avatar/links.webp");

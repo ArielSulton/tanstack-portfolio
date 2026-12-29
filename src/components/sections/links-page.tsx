@@ -98,7 +98,7 @@ export function LinksPage({ rows = fallbackRows }: { rows?: LinkRow[] } = {}) {
 					/>
 					<div>
 						<h1>Ariel Sulton</h1>
-						<p>AI & SE Engineer · Mawapres 1 Nasional ’26</p>
+						<p>AI & Software Engineer · Mawapres 1 Nasional ’26</p>
 					</div>
 				</div>
 
