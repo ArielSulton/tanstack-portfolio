@@ -6,7 +6,13 @@
   BUN_VERSION = "1.4.4"
   BUN_FLAGS = "--frozen-lockfile"
   NODE_VERSION = "22.23.4"
+  # These are settings, not secrets, and their values are written in the repo
+  # on purpose. Secret scanning stays on for every other key.
+  SECRETS_SCAN_OMIT_KEYS = "SITE_URL,MAYAR_ENV,ADMIN_EMAIL"
 
+# Without this the hourly keep-alive function is not deployed.
+[functions]
+  directory = "netlify/functions"
 
 [[redirects]]
   from = "https://arielsulton.netlify.app/*"
