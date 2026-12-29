@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { profile } from "../../data/profile";
+import { isLinksSide, whatsappUrl } from "../../lib/site";
 
 const navigation = [
 	{ name: "About", href: "#about" },
@@ -37,6 +38,10 @@ export function Header() {
 		select: (state) => state.location.pathname,
 	});
 	const isHome = pathname === "/";
+	const linksSide = isLinksSide(pathname);
+	const contact = linksSide
+		? { href: whatsappUrl, target: "_blank", rel: "noopener noreferrer" }
+		: { href: `mailto:${profile.email}`, target: undefined, rel: undefined };
 	// The link page is in English, the app pages are in Indonesian.
 	const standaloneNavigation = [
 		{ name: pathname === "/links" ? "Portfolio" : "Portofolio", href: "/" },
@@ -53,9 +58,15 @@ export function Header() {
 	const menuButton = useRef<HTMLButtonElement>(null);
 	const header = useRef<HTMLElement>(null);
 	const panel = useRef<HTMLDivElement>(null);
-	const compact = desktop && folded && !hovered && !focused;
+	// The links side keeps the phone layout on wide screens too.
+	const wide = desktop && !linksSide;
+	const compact = wide && folded && !hovered && !focused;
 
 	useEffect(() => {
+		if (linksSide) {
+			document.documentElement.classList.remove("dark");
+			return;
+		}
 		const media = window.matchMedia("(prefers-color-scheme: dark)");
 		const apply = () => {
 			let saved: string | null = null;
@@ -71,7 +82,7 @@ export function Header() {
 		apply();
 		media.addEventListener("change", apply);
 		return () => media.removeEventListener("change", apply);
-	}, []);
+	}, [linksSide]);
 
 	useEffect(() => {
 		const media = matchMedia("(min-width: 1000px)");
@@ -92,7 +103,7 @@ export function Header() {
 	}, []);
 
 	useEffect(() => {
-		if (!desktop) return;
+		if (!wide) return;
 		let previous = window.scrollY;
 		let frame = 0;
 		const scroll = () => {
@@ -110,7 +121,7 @@ export function Header() {
 			window.removeEventListener("scroll", scroll);
 			cancelAnimationFrame(frame);
 		};
-	}, [desktop]);
+	}, [wide]);
 
 	useEffect(() => {
 		const inner = panel.current;
@@ -215,7 +226,7 @@ export function Header() {
 		// biome-ignore lint/a11y/noStaticElementInteractions: Passive hover/focus observers reveal native navigation controls.
 		<header
 			ref={header}
-			className={`island-header ${open ? "is-open" : ""}`}
+			className={`island-header ${linksSide ? "is-stacked" : ""} ${open ? "is-open" : ""}`}
 			data-island={compact ? "compact" : "expanded"}
 			data-cta={heroAction ? "later" : "visible"}
 			style={{ "--panel-width": `${panelWidth}px` } as CSSProperties}
@@ -268,16 +279,23 @@ export function Header() {
 					</div>
 				</div>
 				<div className="island-actions">
-					<button
-						type="button"
-						className="icon-control"
-						onClick={toggleTheme}
-						aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-					>
-						{dark ? <Sun size={18} /> : <Moon size={18} />}
-					</button>
-					<div className="island-contact-wrap" inert={desktop && heroAction}>
-						<a className="island-contact" href={`mailto:${profile.email}`}>
+					{!linksSide && (
+						<button
+							type="button"
+							className="icon-control"
+							onClick={toggleTheme}
+							aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+						>
+							{dark ? <Sun size={18} /> : <Moon size={18} />}
+						</button>
+					)}
+					<div className="island-contact-wrap" inert={wide && heroAction}>
+						<a
+							className="island-contact"
+							href={contact.href}
+							target={contact.target}
+							rel={contact.rel}
+						>
 							Contact
 							<ArrowUpRight size={15} />
 						</a>
@@ -316,7 +334,12 @@ export function Header() {
 										<ArrowUpRight size={20} />
 									</Link>
 								))}
-						<a href={`mailto:${profile.email}`} onClick={closeMenu}>
+						<a
+							href={contact.href}
+							target={contact.target}
+							rel={contact.rel}
+							onClick={closeMenu}
+						>
 							Contact
 							<ArrowUpRight size={20} />
 						</a>

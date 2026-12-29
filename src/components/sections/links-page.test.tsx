@@ -8,12 +8,14 @@ import {
 	Outlet,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { fallbackRows } from "../../data/links";
 import { profile } from "../../data/profile";
 import { Route as linksRoute } from "../../routes/links";
 import { Header } from "../layout/header";
+import { Footer } from "./footer";
+import { Hero } from "./hero";
 import { LinksPage } from "./links-page";
 
 async function renderAt(path: string, component: () => React.ReactNode) {
@@ -45,25 +47,40 @@ window.matchMedia = (query) => ({
 	removeEventListener: () => {},
 	dispatchEvent: () => false,
 });
+window.IntersectionObserver = class {
+	observe() {}
+	unobserve() {}
+	disconnect() {}
+	takeRecords() {
+		return [];
+	}
+} as unknown as typeof IntersectionObserver;
 window.ResizeObserver = class {
 	observe() {}
 	unobserve() {}
 	disconnect() {}
 };
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	localStorage.clear();
+	document.documentElement.classList.remove("dark");
+});
 
 describe("Links page", () => {
-	it("introduces the owner with one h1 and the full award title", async () => {
+	it("introduces the owner with one h1, a photo and one short line", async () => {
 		const { container } = await renderAt("/links", LinksPage);
 		expect(container.querySelectorAll("h1")).toHaveLength(1);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
 			"Ariel Sulton",
 		);
 		expect(container.querySelector("main")?.id).toBe("main-content");
-		expect(container.textContent).toContain(
-			"Juara 1 Pilmapres Nasional Program Diploma 2026",
+		expect(container.querySelector(".links-intro p")?.textContent).toBe(
+			"AI & SE Engineer · Mawapres 1 Nasional ’26",
 		);
+		const photo = screen.getByRole("img", { name: profile.name });
+		expect(photo.getAttribute("src")).toBe("/images/avatar/links.webp");
+		expect(existsSync("public/images/avatar/links.webp")).toBe(true);
 	});
 
 	it("shows the rows in the owner's order", async () => {
@@ -87,7 +104,10 @@ describe("Links page", () => {
 		expect(hrefOf(/^Free Learn/)).toBe("https://masalabs.id");
 		expect(hrefOf(/^Jasa dan Konsultasi/)).toBe("https://masalabs.id/build");
 		expect(hrefOf(/^Portfolio/)).toBe("/");
-		expect(hrefOf(/^LinkedIn/)).toBe(profile.linkedin);
+		const rows = within(screen.getByRole("navigation", { name: "Links" }));
+		expect(
+			rows.getByRole("link", { name: /^LinkedIn/ }).getAttribute("href"),
+		).toBe(profile.linkedin);
 	});
 
 	it("marks placeholder rows as coming soon, without a link", async () => {
@@ -116,18 +136,17 @@ describe("Links page", () => {
 		}
 	});
 
-	it("tells the two Instagram accounts apart and lists the other profiles", async () => {
+	it("ends with a footer for the hey.sulton accounts, WhatsApp and LinkedIn", async () => {
 		await renderAt("/links", LinksPage);
-		for (const [name, href] of [
-			[/Instagram @hey\.sulton/, "https://instagram.com/hey.sulton"],
-			[/Instagram @arielsulton/, "https://instagram.com/arielsulton"],
-			[/TikTok @hey\.sulton/, "https://tiktok.com/@hey.sulton"],
-			[/GitHub/, profile.github],
-		] as const) {
-			const link = screen.getByRole("link", { name });
-			expect(link.getAttribute("href")).toBe(href);
-			expect(link.getAttribute("rel")).toContain("noopener");
-		}
+		const links = [
+			...screen.getByRole("contentinfo").querySelectorAll("a"),
+		].map((link) => [link.getAttribute("aria-label"), link.href]);
+		expect(links).toEqual([
+			["Instagram @hey.sulton", "https://instagram.com/hey.sulton"],
+			["TikTok @hey.sulton", "https://tiktok.com/@hey.sulton"],
+			["WhatsApp", "https://wa.me/6285742696580"],
+			["LinkedIn", profile.linkedin],
+		]);
 	});
 
 	it("uses no em dash or en dash", async () => {
@@ -195,6 +214,36 @@ describe("Links page with rows from the database", () => {
 	});
 });
 
+const contactHrefs = () =>
+	screen
+		.getAllByRole("link", { name: /^Contact/, hidden: true })
+		.map((link) => link.getAttribute("href"));
+
+describe.each(["/links", "/ebook", "/admin"])("Header on %s", (path) => {
+	it("uses the compact menu layout at every width", async () => {
+		const { container } = await renderAt(path, Header);
+		expect(container.querySelector("header")?.classList).toContain(
+			"is-stacked",
+		);
+	});
+
+	it("stays light without forgetting the portfolio theme", async () => {
+		localStorage.setItem("portfolio-theme", "dark");
+		document.documentElement.classList.add("dark");
+		await renderAt(path, Header);
+		expect(screen.queryByRole("button", { name: /mode$/ })).toBeNull();
+		expect(document.documentElement.classList).not.toContain("dark");
+		expect(localStorage.getItem("portfolio-theme")).toBe("dark");
+	});
+
+	it("sends contact to WhatsApp", async () => {
+		await renderAt(path, Header);
+		const hrefs = contactHrefs();
+		expect(hrefs.length).toBeGreaterThan(0);
+		for (const href of hrefs) expect(href).toBe("https://wa.me/6285742696580");
+	});
+});
+
 describe("Header on the links page", () => {
 	it("offers an English link back to the portfolio", async () => {
 		await renderAt("/links", Header);
@@ -204,5 +253,39 @@ describe("Header on the links page", () => {
 		});
 		expect(links.length).toBeGreaterThan(0);
 		for (const link of links) expect(link.getAttribute("href")).toBe("/");
+	});
+});
+
+describe("Portfolio", () => {
+	it("keeps its theme toggle, wide navigation and email contact", async () => {
+		localStorage.setItem("portfolio-theme", "dark");
+		const { container } = await renderAt("/", Header);
+		expect(container.querySelector("header")?.classList).not.toContain(
+			"is-stacked",
+		);
+		expect(
+			screen.getByRole("button", { name: "Switch to light mode" }),
+		).toBeTruthy();
+		expect(document.documentElement.classList).toContain("dark");
+		for (const href of contactHrefs())
+			expect(href).toBe(`mailto:${profile.email}`);
+	});
+
+	it("names two roles in the hero", async () => {
+		const { container } = await renderAt("/", Hero);
+		expect(
+			[...container.querySelectorAll(".hero-roles span")].map(
+				(role) => role.textContent,
+			),
+		).toEqual(["Applied Data Science Student", "AI and Software Engineer"]);
+	});
+
+	it("keeps its own footer links", async () => {
+		await renderAt("/", () => <Footer />);
+		expect(
+			[...screen.getByRole("contentinfo").querySelectorAll("a")].map((link) =>
+				link.getAttribute("aria-label"),
+			),
+		).toEqual(["LinkedIn", "GitHub", "Instagram", "Email"]);
 	});
 });

@@ -1,20 +1,21 @@
 import {
 	BookOpen,
 	FileText,
-	Github,
 	Linkedin,
 	Link as LinkIcon,
 	type LucideIcon,
 	Mail,
 	ShoppingBag,
 } from "lucide-react";
-import { SiInstagram, SiTiktok } from "react-icons/si";
+import { SiInstagram, SiTiktok, SiWhatsapp } from "react-icons/si";
 import { fallbackRows } from "../../data/links";
 import { profile } from "../../data/profile";
 import { type LinkRow, thumbnailSrc } from "../../lib/links";
+import { whatsappUrl } from "../../lib/site";
+import { Footer, type FooterLink } from "./footer";
 import { HeroBackdrop } from "./hero-backdrop";
 
-const socials = [
+const footerLinks: FooterLink[] = [
 	{
 		name: "Instagram @hey.sulton",
 		href: "https://instagram.com/hey.sulton",
@@ -25,12 +26,8 @@ const socials = [
 		href: "https://tiktok.com/@hey.sulton",
 		Icon: SiTiktok,
 	},
-	{
-		name: "Instagram @arielsulton",
-		href: "https://instagram.com/arielsulton",
-		Icon: SiInstagram,
-	},
-	{ name: "GitHub", href: profile.github, Icon: Github },
+	{ name: "WhatsApp", href: whatsappUrl, Icon: SiWhatsapp },
+	{ name: "LinkedIn", href: profile.linkedin, Icon: Linkedin },
 ];
 
 const icons: Record<string, LucideIcon> = {
@@ -86,26 +83,23 @@ function Row({ row }: { row: LinkRow }) {
 
 export function LinksPage({ rows = fallbackRows }: { rows?: LinkRow[] } = {}) {
 	return (
-		// biome-ignore lint/correctness/useUniqueElementIds: One main landmark, targeted by the skip link.
-		<main id="main-content" tabIndex={-1} className="links-page">
+		<div className="links-page">
 			<HeroBackdrop />
-			<div className="links-column">
-				<div className="hero-glass links-intro">
+			{/* biome-ignore lint/correctness/useUniqueElementIds: One main landmark, targeted by the skip link. */}
+			<main id="main-content" tabIndex={-1} className="links-column">
+				<div className="links-intro">
 					<img
 						className="links-avatar"
-						src={profile.avatar}
+						src="/images/avatar/links.webp"
 						alt={profile.name}
 						width="96"
 						height="96"
 						decoding="async"
 					/>
-					<h1>
-						Ariel Sulton<span className="name-dot">.</span>
-					</h1>
-					<p className="links-roles">AI Engineer and Full-Stack Developer</p>
-					<p className="links-award" lang="id">
-						Juara 1 Pilmapres Nasional Program Diploma 2026
-					</p>
+					<div>
+						<h1>Ariel Sulton</h1>
+						<p>AI & SE Engineer · Mawapres 1 Nasional ’26</p>
+					</div>
 				</div>
 
 				<nav className="links-list" aria-label="Links">
@@ -113,18 +107,8 @@ export function LinksPage({ rows = fallbackRows }: { rows?: LinkRow[] } = {}) {
 						<Row key={row.id} row={row} />
 					))}
 				</nav>
-
-				<ul className="links-socials">
-					{socials.map(({ name, href, Icon }) => (
-						<li key={name}>
-							<a href={href} target="_blank" rel="noopener noreferrer">
-								<Icon size={16} aria-hidden="true" />
-								{name}
-							</a>
-						</li>
-					))}
-				</ul>
-			</div>
-		</main>
+			</main>
+			<Footer links={footerLinks} />
+		</div>
 	);
 }

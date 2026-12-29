@@ -34,9 +34,7 @@ export function Hero() {
 					<div className="hero-roles">
 						<span>Applied Data Science Student</span>
 						<i aria-hidden="true" />
-						<span>AI Engineer</span>
-						<i aria-hidden="true" />
-						<span>Full-Stack Developer</span>
+						<span>AI and Software Engineer</span>
 					</div>
 				</div>
 				<div className="hero-buttons">

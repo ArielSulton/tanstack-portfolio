@@ -369,7 +369,11 @@ The Simak landing page at `/apps/simak` shares the portfolio's centered hero, di
 
 ### Link Page
 
-`/links` is the link-in-bio page for social profiles; the portfolio stays at `/`. It reuses `HeroBackdrop` behind a single short column (520px maximum): a glass introduction with the portrait and award title, then one frosted pill row per entry stored in Supabase (`src/data/links.ts` is the fallback when the database is absent or down), each with a circular thumbnail (an image, or an icon when there is none), then labelled social pills. Pills carry the handle so the two Instagram accounts stay distinguishable. A row without a URL is not a link and reads "Segera".
+`/links` is the link-in-bio page for social profiles; the portfolio stays at `/`. It reuses `HeroBackdrop` behind a single short column (520px maximum): a plain introduction (the uncropped photograph in a 96px rounded square, the name, one muted line), then one frosted pill row per entry stored in Supabase (`src/data/links.ts` is the fallback when the database is absent or down), each with a circular thumbnail (an image, or an icon when there is none). A row without a URL is not a link and reads "Segera". It ends with the portfolio footer carrying the @hey.sulton Instagram and TikTok, WhatsApp and LinkedIn.
+
+### Links Side
+
+`/links`, `/ebook`, `/order/<token>` and `/admin` share three rules that the portfolio does not: they are always light and have no theme toggle (the saved portfolio theme is left alone), the island uses its compact menu at every width, and Contact opens WhatsApp. `isLinksSide` in `src/lib/site.ts` decides which side a path is on.
 
 ### Admin
 

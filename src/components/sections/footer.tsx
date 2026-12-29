@@ -1,48 +1,46 @@
 import { Github, Instagram, Linkedin, Mail } from "lucide-react";
+import type { ComponentType } from "react";
 import { profile } from "../../data/profile";
 
-export function Footer() {
+export type FooterLink = {
+	name: string;
+	href: string;
+	Icon: ComponentType<{ size?: number }>;
+};
+
+const portfolioLinks: FooterLink[] = [
+	{ name: "LinkedIn", href: profile.linkedin, Icon: Linkedin },
+	...(profile.github
+		? [{ name: "GitHub", href: profile.github, Icon: Github }]
+		: []),
+	{
+		name: "Instagram",
+		href: "https://instagram.com/arielsulton",
+		Icon: Instagram,
+	},
+	{ name: "Email", href: `mailto:${profile.email}`, Icon: Mail },
+];
+
+export function Footer({ links = portfolioLinks }: { links?: FooterLink[] }) {
 	return (
 		<footer className="portfolio-footer">
 			<div className="section-container footer-sheet">
 				<div className="text-center">
 					<div className="flex justify-center space-x-4 items-center mb-6">
-						<a
-							href={profile.linkedin}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label="LinkedIn"
-							className="footer-social"
-						>
-							<Linkedin size={20} />
-						</a>
-						{profile.github && (
+						{links.map(({ name, href, Icon }) => (
 							<a
-								href={profile.github}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label="GitHub"
+								key={name}
+								href={href}
+								{...(href.startsWith("https://") && {
+									target: "_blank",
+									rel: "noopener noreferrer",
+								})}
+								aria-label={name}
 								className="footer-social"
 							>
-								<Github size={20} />
+								<Icon size={20} />
 							</a>
-						)}
-						<a
-							href="https://instagram.com/arielsulton"
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label="Instagram"
-							className="footer-social"
-						>
-							<Instagram size={20} />
-						</a>
-						<a
-							href={`mailto:${profile.email}`}
-							aria-label="Email"
-							className="footer-social"
-						>
-							<Mail size={20} />
-						</a>
+						))}
 					</div>
 
 					<p className="text-sm">
