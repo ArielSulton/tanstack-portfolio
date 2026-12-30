@@ -2,7 +2,7 @@ import type { Profile } from "../types";
 
 export const profile: Profile = {
 	name: "Mochammad Ariel Sulton",
-	title: "Applied Data Science Student | AI & Full-Stack Developer",
+	title: "Applied Data Science Student | AI and Software Engineer",
 	location: "Sidoarjo, Indonesia",
 	email: "arielsulton26@gmail.com",
 	phone: "+62 821 4390 6252",

@@ -25,7 +25,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 	head: () => {
 		const siteTitle = "Mochammad Ariel Sulton";
 		const siteDescription =
-			"Personal portfolio of Mochammad Ariel Sulton - AI Engineer, Data Scientist, and Full-Stack Developer";
+			"Personal portfolio of Mochammad Ariel Sulton - AI and Software Engineer";
 		const ogImage = "/images/branding/hero-light-social.png";
 
 		return {
@@ -115,7 +115,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				{
 					name: "keywords",
 					content:
-						"Ariel Sulton, AI Engineer, Data Scientist, Full-Stack Developer, Machine Learning, Web Development, Portfolio",
+						"Ariel Sulton, AI Engineer, Software Engineer, Data Science, Machine Learning, Web Development, Portfolio",
 				},
 			],
 			links: [

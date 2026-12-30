@@ -14,6 +14,7 @@
 
 - The site moved to `https://arielsulton.com`, with redirects from the previous addresses.
 - The portfolio introduction now reads "Applied Data Science Student" and "AI and Software Engineer".
+- Search and social descriptions of the portfolio now say "AI and Software Engineer".
 - `/links`, the store, and the admin are always light, use the compact menu at every width, and send Contact to WhatsApp. The portfolio keeps its theme toggle, wide navigation, and email contact.
 - `/links` has its own photograph, a one-line introduction, and a footer with its own social links.
 

@@ -19,12 +19,12 @@ export const Route = createFileRoute("/")({
 			{
 				name: "description",
 				content:
-					"Portfolio of Mochammad Ariel Sulton - AI Engineer, Data Scientist, and Full-Stack Developer specializing in AI/ML, Computer Vision, and Web Development.",
+					"Portfolio of Mochammad Ariel Sulton - AI and Software Engineer specializing in AI/ML, Computer Vision, and Web Development.",
 			},
 			{
 				name: "keywords",
 				content:
-					"AI Engineer, Data Science, Machine Learning, Full-Stack Developer, Computer Vision, LLM, React, Python, TensorFlow",
+					"AI Engineer, Software Engineer, Data Science, Machine Learning, Computer Vision, LLM, React, Python, TensorFlow",
 			},
 		],
 		// The canonical URL lives with each page so that other routes do not
