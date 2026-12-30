@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { profile } from "../../data/profile";
-import { isLinksSide, whatsappUrl } from "../../lib/site";
+import { hasStackedNav, isLightOnly, whatsappUrl } from "../../lib/site";
 
 const navigation = [
 	{ name: "About", href: "#about" },
@@ -38,8 +38,9 @@ export function Header() {
 		select: (state) => state.location.pathname,
 	});
 	const isHome = pathname === "/";
-	const linksSide = isLinksSide(pathname);
-	const contact = linksSide
+	const stacked = hasStackedNav(pathname);
+	const lightOnly = isLightOnly(pathname);
+	const contact = stacked
 		? { href: whatsappUrl, target: "_blank", rel: "noopener noreferrer" }
 		: { href: `mailto:${profile.email}`, target: undefined, rel: undefined };
 	// The link page is in English, the app pages are in Indonesian.
@@ -58,12 +59,12 @@ export function Header() {
 	const menuButton = useRef<HTMLButtonElement>(null);
 	const header = useRef<HTMLElement>(null);
 	const panel = useRef<HTMLDivElement>(null);
-	// The links side keeps the phone layout on wide screens too.
-	const wide = desktop && !linksSide;
+	// Stacked pages keep the phone layout on wide screens too.
+	const wide = desktop && !stacked;
 	const compact = wide && folded && !hovered && !focused;
 
 	useEffect(() => {
-		if (linksSide) {
+		if (lightOnly) {
 			document.documentElement.classList.remove("dark");
 			return;
 		}
@@ -82,7 +83,7 @@ export function Header() {
 		apply();
 		media.addEventListener("change", apply);
 		return () => media.removeEventListener("change", apply);
-	}, [linksSide]);
+	}, [lightOnly]);
 
 	useEffect(() => {
 		const media = matchMedia("(min-width: 1000px)");
@@ -226,7 +227,7 @@ export function Header() {
 		// biome-ignore lint/a11y/noStaticElementInteractions: Passive hover/focus observers reveal native navigation controls.
 		<header
 			ref={header}
-			className={`island-header ${linksSide ? "is-stacked" : ""} ${open ? "is-open" : ""}`}
+			className={`island-header ${stacked ? "is-stacked" : ""} ${open ? "is-open" : ""}`}
 			data-island={compact ? "compact" : "expanded"}
 			data-cta={heroAction ? "later" : "visible"}
 			style={{ "--panel-width": `${panelWidth}px` } as CSSProperties}
@@ -279,7 +280,7 @@ export function Header() {
 					</div>
 				</div>
 				<div className="island-actions">
-					{!linksSide && (
+					{!lightOnly && (
 						<button
 							type="button"
 							className="icon-control"

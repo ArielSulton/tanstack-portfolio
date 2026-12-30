@@ -361,7 +361,7 @@ body { background-image: radial-gradient(ellipse at 5% 38%, rgb(173 145 235 / 16
 .mobile-nav-content { padding: 16px 16px 12px 4px; }
 .mobile-nav a { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid rgb(255 255 255 / 14%); font-size: 21px; }
 .mobile-nav a[aria-current=location] { color: #d2bbff; }
-/* The links side keeps the phone menu on wide screens too. */
+/* The store, admin, app and link pages keep the phone menu on wide screens too. */
 .island-header.is-stacked { width: 274px; }
 .island-header.is-stacked.is-open { width: min(390px, calc(100% - 32px)); border-radius: 32px; }
 .is-stacked :is(.island-navigation, .island-contact-wrap) { display: none; }

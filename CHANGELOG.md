@@ -15,7 +15,8 @@
 - The site moved to `https://arielsulton.com`, with redirects from the previous addresses.
 - The portfolio introduction now reads "Applied Data Science Student" and "AI and Software Engineer".
 - Search and social descriptions of the portfolio now say "AI and Software Engineer".
-- `/links`, the store, and the admin are always light, use the compact menu at every width, and send Contact to WhatsApp. The portfolio keeps its theme toggle, wide navigation, and email contact.
+- `/links`, the store, the admin, and the app pages under `/apps` use the compact menu at every width and send Contact to WhatsApp. The portfolio keeps its wide navigation and email contact.
+- Only `/links` is always light. Every other page has a theme toggle and follows one saved theme.
 - `/links` has its own photograph, a one-line introduction, and a footer with its own social links that keeps the phone layout on wide screens.
 
 ### Security
@@ -25,7 +26,7 @@
 
 ### Validation
 
-- 227 automated tests cover the pages, admin, store flows, and database stores against an in-process Postgres.
+- 233 automated tests cover the pages, admin, store flows, and database stores against an in-process Postgres.
 - TypeScript, production client/SSR build, and dependency audit are part of CI.
 
 [Compare v2.1...v3.0](https://github.com/ArielSulton/tanstack-portfolio/compare/v2.1...v3.0)

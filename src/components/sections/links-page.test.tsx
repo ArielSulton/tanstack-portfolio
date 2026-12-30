@@ -8,7 +8,13 @@ import {
 	Outlet,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { fallbackRows } from "../../data/links";
 import { profile } from "../../data/profile";
@@ -219,32 +225,54 @@ const contactHrefs = () =>
 		.getAllByRole("link", { name: /^Contact/, hidden: true })
 		.map((link) => link.getAttribute("href"));
 
-describe.each(["/links", "/ebook", "/admin"])("Header on %s", (path) => {
-	it("uses the compact menu layout at every width", async () => {
-		const { container } = await renderAt(path, Header);
-		expect(container.querySelector("header")?.classList).toContain(
-			"is-stacked",
-		);
-	});
+describe.each(["/links", "/ebook", "/order/abc", "/admin", "/apps/simak"])(
+	"Header on %s",
+	(path) => {
+		it("uses the compact menu layout at every width", async () => {
+			const { container } = await renderAt(path, Header);
+			expect(container.querySelector("header")?.classList).toContain(
+				"is-stacked",
+			);
+		});
 
-	it("stays light without forgetting the portfolio theme", async () => {
+		it("sends contact to WhatsApp", async () => {
+			await renderAt(path, Header);
+			const hrefs = contactHrefs();
+			expect(hrefs.length).toBeGreaterThan(0);
+			for (const href of hrefs)
+				expect(href).toBe("https://wa.me/6285742696580");
+		});
+	},
+);
+
+describe.each(["/ebook", "/order/abc", "/admin", "/apps/simak"])(
+	"Theme on %s",
+	(path) => {
+		it("follows the saved theme and toggles it beside the menu button", async () => {
+			localStorage.setItem("portfolio-theme", "dark");
+			await renderAt(path, Header);
+			const toggle = screen.getByRole("button", {
+				name: "Switch to light mode",
+			});
+			expect(toggle.parentElement?.querySelector(".menu-toggle")).toBeTruthy();
+			expect(document.documentElement.classList).toContain("dark");
+			fireEvent.click(toggle);
+			expect(document.documentElement.classList).not.toContain("dark");
+			expect(localStorage.getItem("portfolio-theme")).toBe("light");
+		});
+	},
+);
+
+describe("Header on the links page", () => {
+	it("stays light without forgetting the saved theme", async () => {
 		localStorage.setItem("portfolio-theme", "dark");
 		document.documentElement.classList.add("dark");
-		await renderAt(path, Header);
+		await renderAt("/links", Header);
 		expect(screen.queryByRole("button", { name: /mode$/ })).toBeNull();
 		expect(document.documentElement.classList).not.toContain("dark");
 		expect(localStorage.getItem("portfolio-theme")).toBe("dark");
 	});
 
-	it("sends contact to WhatsApp", async () => {
-		await renderAt(path, Header);
-		const hrefs = contactHrefs();
-		expect(hrefs.length).toBeGreaterThan(0);
-		for (const href of hrefs) expect(href).toBe("https://wa.me/6285742696580");
-	});
-});
-
-describe("Header on the links page", () => {
 	it("offers an English link back to the portfolio", async () => {
 		await renderAt("/links", Header);
 		const links = screen.getAllByRole("link", {

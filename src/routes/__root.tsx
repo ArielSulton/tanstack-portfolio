@@ -11,7 +11,7 @@ import { ArrowLeft, Home } from "lucide-react";
 import { Header } from "../components/layout/header";
 import { Button } from "../components/ui/button";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
-import { linksSidePattern, siteUrl } from "../lib/site";
+import { lightOnlyPattern, siteUrl } from "../lib/site";
 import appCss from "../styles.css?url";
 
 const designContract =
@@ -160,7 +160,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: Static authored theme bootstrap, no user input.
 					dangerouslySetInnerHTML={{
-						__html: `document.body.prepend(document.createComment(${JSON.stringify(designContract)}));try{if(!${linksSidePattern}.test(location.pathname)){let t=localStorage.getItem("portfolio-theme");document.documentElement.classList.toggle("dark",t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)}}catch{}`,
+						__html: `document.body.prepend(document.createComment(${JSON.stringify(designContract)}));try{if(!${lightOnlyPattern}.test(location.pathname)){let t=localStorage.getItem("portfolio-theme");document.documentElement.classList.toggle("dark",t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)}}catch{}`,
 					}}
 				/>
 				<a className="skip-link" href="#main-content">

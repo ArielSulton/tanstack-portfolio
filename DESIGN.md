@@ -373,7 +373,7 @@ The Simak landing page at `/apps/simak` shares the portfolio's centered hero, di
 
 ### Links Side
 
-`/links`, `/ebook`, `/order/<token>` and `/admin` share three rules that the portfolio does not: they are always light and have no theme toggle (the saved portfolio theme is left alone), the island uses its compact menu at every width, and Contact opens WhatsApp. `isLinksSide` in `src/lib/site.ts` decides which side a path is on.
+`/links`, `/ebook`, `/order/<token>`, `/admin` and the app pages under `/apps` share a navbar that the portfolio does not: the island uses its compact menu at every width, and Contact opens WhatsApp. Only `/links` is always light and has no theme toggle (the saved theme is left alone); the others show the toggle beside the menu button and follow the same saved theme as the portfolio. `hasStackedNav` and `isLightOnly` in `src/lib/site.ts` decide which pages get which.
 
 ### Admin
 
