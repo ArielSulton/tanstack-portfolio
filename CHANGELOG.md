@@ -1,5 +1,29 @@
 # Changelog
 
+## v3.0 - 2026-12-30
+
+### Added
+
+- Link-in-bio page at `/links`, with rows managed from the database and a built-in fallback list when the database cannot be reached.
+- Admin at `/admin`, signed in by email link and limited to the owner: add, edit, reorder, hide, and delete link rows with thumbnail uploads, manage digital products, and view orders.
+- Store: `/ebook` product page, Mayar checkout, a private order page with the download link, order email through Resend, and private file storage on Cloudflare R2. Paid checkout stays off until the payment and email services are configured.
+- Supabase Postgres through Drizzle ORM with versioned migrations, and an hourly scheduled function that keeps the database awake and follows up open orders.
+- Setup guide in `docs/setup-links-admin.md`, and a spec and plan for a later shared checkout (not built yet).
+
+### Changed
+
+- The site moved to `https://arielsulton.com`, with redirects from the previous addresses.
+- The portfolio introduction now reads "Applied Data Science Student" and "AI and Software Engineer".
+- `/links`, the store, and the admin are always light, use the compact menu at every width, and send Contact to WhatsApp. The portfolio keeps its theme toggle, wide navigation, and email contact.
+- `/links` has its own photograph, a one-line introduction, and a footer with its own social links.
+
+### Validation
+
+- 227 automated tests cover the pages, admin, store flows, and database stores against an in-process Postgres.
+- TypeScript, production client/SSR build, and dependency audit are part of CI.
+
+[Compare v2.1...v3.0](https://github.com/ArielSulton/tanstack-portfolio/compare/v2.1...v3.0)
+
 ## v2.1 - 2026-11-07 (updated 2026-12-08)
 
 ### Added
