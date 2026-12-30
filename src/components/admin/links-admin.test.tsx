@@ -49,7 +49,6 @@ describe("LinksAdmin", () => {
 		type(first.getByLabelText("Judul"), "Renamed");
 		type(first.getByLabelText("URL"), "");
 		type(first.getByLabelText("Thumbnail"), "icon:mail");
-		fireEvent.click(first.getByLabelText("Tampilkan"));
 		fireEvent.click(first.getByRole("button", { name: "Simpan" }));
 		await waitFor(() =>
 			expect(actions.save).toHaveBeenCalledWith({
@@ -57,7 +56,7 @@ describe("LinksAdmin", () => {
 				title: "Renamed",
 				url: null,
 				thumbnail: "icon:mail",
-				visible: false,
+				visible: true,
 			}),
 		);
 		expect((await first.findByRole("status")).textContent).toBe("Tersimpan.");
@@ -103,6 +102,50 @@ describe("LinksAdmin", () => {
 		fireEvent.click(first.getByRole("button", { name: "Simpan" }));
 		await first.findByRole("alert");
 		expect(first.queryByRole("status")).toBeNull();
+	});
+
+	it("hides a row in one click, without saving what is still being typed", async () => {
+		const { actions, form } = setup();
+		const first = form("Baris: First");
+		type(first.getByLabelText("Judul"), "Half typed");
+		fireEvent.click(first.getByRole("button", { name: "Sembunyikan" }));
+		await waitFor(() =>
+			expect(actions.save).toHaveBeenCalledWith({ ...rows[0], visible: false }),
+		);
+		expect(actions.remove).not.toHaveBeenCalled();
+		expect(field(first.getByLabelText("Judul")).value).toBe("Half typed");
+	});
+
+	it("marks a hidden row and shows it again in one click", async () => {
+		const { actions, form } = setup();
+		expect(form("Baris: First").queryByText("Disembunyikan")).toBeNull();
+		const second = form("Baris: Second");
+		expect(second.getByText("Disembunyikan")).toBeTruthy();
+		fireEvent.click(second.getByRole("button", { name: "Tampilkan" }));
+		await waitFor(() =>
+			expect(actions.save).toHaveBeenCalledWith({ ...rows[1], visible: true }),
+		);
+	});
+
+	it("leaves a hidden row hidden when its other fields are saved", async () => {
+		const { actions, form } = setup();
+		const second = form("Baris: Second");
+		expect(second.queryByRole("checkbox")).toBeNull();
+		fireEvent.click(second.getByRole("button", { name: "Simpan" }));
+		await waitFor(() => expect(actions.save).toHaveBeenCalledWith(rows[1]));
+	});
+
+	it("can add a row that starts out hidden", async () => {
+		const { actions, form } = setup();
+		const added = form("Baris baru");
+		type(added.getByLabelText("Judul"), "Draft");
+		fireEvent.click(added.getByLabelText("Tampilkan"));
+		fireEvent.click(added.getByRole("button", { name: "Tambah" }));
+		await waitFor(() =>
+			expect(actions.save).toHaveBeenCalledWith(
+				expect.objectContaining({ title: "Draft", visible: false }),
+			),
+		);
 	});
 
 	it("deletes only on the second click", async () => {

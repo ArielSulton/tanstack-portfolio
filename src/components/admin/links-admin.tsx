@@ -48,7 +48,8 @@ function RowForm({
 				title: values.title,
 				url: values.url || null,
 				thumbnail: values.thumbnail,
-				visible: values.visible,
+				// An existing row is hidden and shown by its own button.
+				visible: row ? row.visible : values.visible,
 			});
 			if (row) setDone(true);
 			else setValues(empty);
@@ -77,6 +78,11 @@ function RowForm({
 			aria-label={row ? `Baris: ${row.title}` : "Baris baru"}
 			onSubmit={submit}
 		>
+			{row && !row.visible && (
+				<p className="admin-hidden">
+					<strong>Disembunyikan</strong> dari /links
+				</p>
+			)}
 			<label className="admin-field">
 				Judul
 				<input
@@ -127,14 +133,16 @@ function RowForm({
 					/>
 				</label>
 			</div>
-			<label className="admin-check">
-				<input
-					type="checkbox"
-					checked={values.visible}
-					onChange={(event) => set({ visible: event.target.checked })}
-				/>
-				Tampilkan
-			</label>
+			{!row && (
+				<label className="admin-check">
+					<input
+						type="checkbox"
+						checked={values.visible}
+						onChange={(event) => set({ visible: event.target.checked })}
+					/>
+					Tampilkan
+				</label>
+			)}
 			<ActionStatus error={error} done={done && "Tersimpan."} />
 			<div className="admin-buttons">
 				<Button type="submit" disabled={busy}>
@@ -157,6 +165,18 @@ function RowForm({
 							onClick={() => run(() => actions.move(row.id, "down"))}
 						>
 							Turun
+						</Button>
+						<Button
+							type="button"
+							variant="outline"
+							disabled={busy}
+							// Saves the row as it is stored, not what is still being typed.
+							onClick={() => {
+								setDone(false);
+								run(() => actions.save({ ...row, visible: !row.visible }));
+							}}
+						>
+							{row.visible ? "Sembunyikan" : "Tampilkan"}
 						</Button>
 						<DeleteButton
 							busy={busy}
