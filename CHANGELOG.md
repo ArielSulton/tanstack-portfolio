@@ -17,6 +17,11 @@
 - `/links`, the store, and the admin are always light, use the compact menu at every width, and send Contact to WhatsApp. The portfolio keeps its theme toggle, wide navigation, and email contact.
 - `/links` has its own photograph, a one-line introduction, and a footer with its own social links.
 
+### Security
+
+- Moved the `tar` override from 8.0.5 to 8.1.9, clearing 7 advisories in build tooling.
+- Pinned `esbuild` to 0.28.1 to clear an advisory from the database tooling.
+
 ### Validation
 
 - 227 automated tests cover the pages, admin, store flows, and database stores against an in-process Postgres.
